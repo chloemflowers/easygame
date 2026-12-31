@@ -389,7 +389,7 @@
       <div class="row" style="margin-top:12px;">
         <div class="cats" id="presetButtons"></div>
         <div class="row-start">
-          <button class="btn sm primary" id="selectAllBtn">☑ 一键全选 (17)</button>
+          <button class="btn sm primary" id="selectAllBtn">☑ 一键全选 (18)</button>
           <button class="btn sm" id="selectNoneBtn">清空</button>
         </div>
       </div>
@@ -1082,7 +1082,7 @@ async function refreshDoctor(auth = true) {
     STATE.doctorMap = {};
     for (const item of (res.doctor?.platforms || [])) STATE.doctorMap[item.id] = item;
     renderPlatforms();
-    toast("已刷新全部 17 平台登录与工具状态");
+    toast("已刷新全部 18 平台登录与工具状态");
   } catch (err) {
     toast("状态检测失败：" + err.message, true);
   } finally {

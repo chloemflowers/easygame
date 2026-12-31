@@ -30,11 +30,11 @@ function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test("list --json returns all 17 platforms and 9 presets", () => {
+test("list --json returns all 18 platforms and 9 presets", () => {
   const res = runCli(["list", "--json"]);
   assert.equal(res.exitCode, 0);
   const data = JSON.parse(res.stdout);
-  assert.equal(data.platforms.length, 17);
+  assert.equal(data.platforms.length, 18);
   assert.equal(Object.keys(data.presets).length, 9);
   assert.ok(data.presets["opengame-combo"]);
   assert.ok(data.presets["indie-web"]);
@@ -288,11 +288,11 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
     assert.ok(uiHtml.includes("https://github.com/paipiange2/easygame"));
     assert.ok(uiHtml.includes("copySharePromptBtn"));
 
-    // 2. State endpoint: 36 featured templates, 17 platforms, 9 presets, zero-LLM default
+    // 2. State endpoint: 36 featured templates, 18 platforms, 9 presets, zero-LLM default
     const st = await (await fetch(`${baseUrl}/api/state`)).json();
     assert.equal(st.ok, true);
     assert.equal(st.featured.templates.length, 36);
-    assert.equal(st.platforms.length, 17);
+    assert.equal(st.platforms.length, 18);
     assert.equal(Object.keys(st.presets).length, 9);
     assert.equal(st.llm.hasApiKey, false);
     assert.equal(st.projects.length, 1);

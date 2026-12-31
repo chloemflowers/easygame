@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>拍片哥EasyGame — AI 小游戏多平台一键发布与可视化工作台（原 ai-minigame-publisher）</title>
-<meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 17 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox、itch.io、CrazyGames、微信小游戏、Telegram Mini App 等），原生兼容 OpenGame 工程。" />
+<meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 18 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox、itch.io、CrazyGames、微信小游戏、Telegram Mini App 等），原生兼容 OpenGame 工程。" />
 <style>
   :root {
     color-scheme: dark;
@@ -146,8 +146,8 @@
   </div>
 
   <section class="hero">
-    <span class="hero-tag" id="heroTag">拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
-    <h1 id="heroTitle">小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台</h1>
+    <span class="hero-tag" id="heroTag">拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 18 平台一键发布</span>
+    <h1 id="heroTitle">小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 18 平台</h1>
     <p class="lead" id="heroLead">
       双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。
     </p>
@@ -271,16 +271,17 @@ const PLATFORMS = [
   { id: "itch-io", name: "itch.io", en: "itch.io", tier: "A", note: "官方 butler CLI 推送 / HTML5 ZIP 回退", noteEn: "Official butler CLI push / HTML5 ZIP fallback" },
   { id: "crazygames", name: "CrazyGames", en: "CrazyGames", tier: "B", note: "检查 SDK v3 信号 + 合规 ZIP", noteEn: "CrazyGames SDK v3 check + compliant ZIP" },
   { id: "wechat-minigame", name: "微信小游戏", en: "WeChat Mini Game", tier: "B", note: "4MB 主包检测 + 微信开发者工具资源包", noteEn: "4MB main bundle check + WeChat DevTools ZIP" },
-  { id: "telegram-miniapp", name: "Telegram Mini App", en: "Telegram Mini App", tier: "B", note: "WebApp SDK 检测 + BotFather 绑定指引", noteEn: "Telegram WebApp SDK scan + BotFather guide" }
+  { id: "telegram-miniapp", name: "Telegram Mini App", en: "Telegram Mini App", tier: "B", note: "WebApp SDK 检测 + BotFather 绑定指引", noteEn: "Telegram WebApp SDK scan + BotFather guide" },
+  { id: "233-leyuan", name: "233 乐园", en: "233 Leyuan", tier: "B", note: "H5 ZIP + 官方 233 CLI 交接", noteEn: "H5 ZIP + official 233 CLI handoff" }
 ];
 
 const PRESETS = [
   { id: "opengame-combo", zh: "OpenGame 黄金组合（6）", en: "OpenGame Combo (6)", list: ["bilibili-toy","taptap-play","douyin-xiaozhan","youtube-playables","itch-io","crazygames"] },
-  { id: "cn-h5", zh: "国内 H5（7）", en: "CN H5 (7)", list: ["douyin-xiaozhan","bilibili-toy","taptap-maker","taptap-play","xiaohongshu-widget","douyin-interest-card","wechat-minigame"] },
+  { id: "cn-h5", zh: "国内 H5（8）", en: "CN H5 (8)", list: ["douyin-xiaozhan","bilibili-toy","taptap-maker","taptap-play","xiaohongshu-widget","douyin-interest-card","wechat-minigame","233-leyuan"] },
   { id: "cli-auto", zh: "官方 CLI 直发（8）", en: "CLI/API Auto (8)", list: ["douyin-xiaozhan","douyin-interest-card","bilibili-toy","taptap-maker","taptap-play","roblox-build","meta-horizon","itch-io"] },
   { id: "indie-web", zh: "独立 Web 出海（5）", en: "Indie Web (5)", list: ["itch-io","crazygames","youtube-playables","google-playground","telegram-miniapp"] },
   { id: "global", zh: "出海全球（8）", en: "Global (8)", list: ["google-playground","youtube-playables","unity-spark","roblox-build","meta-horizon","itch-io","crazygames","telegram-miniapp"] },
-  { id: "all", zh: "全部 17 个", en: "All 17", list: PLATFORMS.map(p => p.id) }
+  { id: "all", zh: "全部 18 个", en: "All 18", list: PLATFORMS.map(p => p.id) }
 ];
 
 const INSTALL_SNIPPETS = {
@@ -379,14 +380,14 @@ function applyLang() {
     ? "📢 <strong>更名公告：</strong>本项目已自 v2.2.0 起由 <code>ai-minigame-publisher</code> 正式更名为 <strong><code>easygame</code>（当前最新版本）</strong>；历史版本记录均完整保留，老用户重新安装会自动迁移旧目录与本地 Key。"
     : "📢 <strong>Renamed to <code>easygame</code> (Latest):</strong> Formerly <code>ai-minigame-publisher</code> (v1.0–v2.1). All history is preserved and re-installing automatically migrates legacy skill folders & local credentials.";
   document.getElementById("heroTag").textContent = lang === "zh"
-    ? "拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
-    : "拍片哥EasyGame v2.2 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
+    ? "拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 18 平台一键发布"
+    : "拍片哥EasyGame v2.2 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 18 Platforms";
   document.getElementById("heroTitle").textContent = lang === "zh"
-    ? "小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台"
+    ? "小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 18 平台"
     : "Beginner-Friendly Visual Studio: 400+ Templates, Visual Login & 1-Click Publish";
   document.getElementById("heroLead").textContent = lang === "zh"
     ? "双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。"
-    : "Double-click start-studio or ask your AI Agent to launch the visual studio: 36 curated + 400+ dynamic OpenGame templates, visual QR/Key platform login, visual AI setup with connection test (or zero-AI mode), and select-all publishing across 17 platforms.";
+    : "Double-click start-studio or ask your AI Agent to launch the visual studio: 36 curated + 400+ dynamic OpenGame templates, visual QR/Key platform login, visual AI setup with connection test (or zero-AI mode), and select-all publishing across 18 platforms.";
   document.getElementById("quickCopyAgent").textContent = lang === "zh" ? "复制「一句话发给 Agent 安装」" : "Copy One-Sentence Agent Prompt";
   document.getElementById("ctaLinuxdo").textContent = lang === "zh" ? "前往 Linux.do 交流讨论" : "Discuss on Linux.do";
   document.getElementById("ctaDemo").textContent = lang === "zh" ? "试玩内置示例小游戏" : "Play Live Demo Game";
@@ -416,7 +417,7 @@ document.getElementById("langToggle").onclick = () => { lang = lang === "zh" ? "
 
 // Pure client-side local folder inspector (zero network upload)
 const ACCEPTED_BY_KIND = {
-  "h5-web": ["taptap-maker","taptap-play","bilibili-toy","douyin-xiaozhan","xiaohongshu-widget","tencent-youdianling","netease-xingxia","google-playground","unity-spark","youtube-playables","meta-horizon","itch-io","crazygames","wechat-minigame","telegram-miniapp"],
+  "h5-web": ["taptap-maker","taptap-play","bilibili-toy","douyin-xiaozhan","xiaohongshu-widget","tencent-youdianling","netease-xingxia","google-playground","unity-spark","youtube-playables","meta-horizon","itch-io","crazygames","wechat-minigame","telegram-miniapp","233-leyuan"],
   "douyin-xiaozhan-standard": ["douyin-xiaozhan"],
   "douyin-interest-card": ["douyin-interest-card"],
   "roblox-place": ["roblox-build"],

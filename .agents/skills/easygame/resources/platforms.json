@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-30",
   "presets": {
     "all": {
-      "label": "全部 17 个平台（13 AI 小游戏 + 4 扩展发行渠道）",
-      "description": "对全部 17 个平台一键执行兼容性匹配、环境补装、打包或直发",
+      "label": "全部 18 个平台",
+      "description": "对全部 18 个平台一键执行兼容性匹配、环境补装、打包或直发",
       "platforms": [
         "taptap-maker",
         "taptap-play",
@@ -22,7 +22,8 @@
         "itch-io",
         "crazygames",
         "wechat-minigame",
-        "telegram-miniapp"
+        "telegram-miniapp",
+        "233-leyuan"
       ]
     },
     "opengame-combo": {
@@ -52,7 +53,7 @@
       ]
     },
     "cn-h5": {
-      "label": "国内 H5 / 轻互动平台（7 个）",
+      "label": "国内 H5 / 轻互动平台（8 个）",
       "description": "适合单个 HTML5 / Canvas 2D / Three.js 轻游戏一稿多发国内主流入口",
       "platforms": [
         "douyin-xiaozhan",
@@ -61,7 +62,8 @@
         "taptap-play",
         "xiaohongshu-widget",
         "douyin-interest-card",
-        "wechat-minigame"
+        "wechat-minigame",
+        "233-leyuan"
       ]
     },
     "global": {
@@ -561,6 +563,28 @@
       "portalUrl": "https://core.telegram.org/bots/webapps",
       "bestFor": "海外社群裂变、点击放置与轻量社交小游戏",
       "notes": "自动打包静态 Web ZIP 并检测 Telegram WebApp SDK（telegram-web-app.js）接入信号，附 BotFather 绑定指引。"
+    },
+    {
+      "id": "233-leyuan",
+      "order": 18,
+      "name": "233 乐园",
+      "region": "cn",
+      "tier": "B",
+      "tierLabel": "H5 ZIP + 233 CLI 发布交接",
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": [],
+      "portalUrl": "https://dev.233leyuan.com/works",
+      "bestFor": "在 233 乐园发行 HTML5 游戏",
+      "notes": "由官方 233 CLI 完成兼容性复核后的作品保存和按需提审。"
     }
   ]
 }

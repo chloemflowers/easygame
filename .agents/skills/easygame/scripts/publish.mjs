@@ -1133,16 +1133,25 @@ function writeUploadChecklist(platform, outDir, inspection, config, zipInfo, war
     `- **作品简介**：${summary}`,
     `- **构建版本**：${config.version || "1.0.0"}`,
     `- **构建产物**：\`${zipInfo ? path.basename(zipInfo.zipPath) : "无"}\``,
-    zipInfo ? `- **包体大小**：${(zipInfo.zipBytes / (1024 * 1024)).toFixed(2)} MB（${zipInfo.fileCount} 个文件，建议上限 ${platform.maxBundleSizeMB} MB）` : "",
+    zipInfo ? `- **包体大小**：${(zipInfo.zipBytes / (1024 * 1024)).toFixed(2)} MB（${zipInfo.fileCount} 个文件${platform.maxBundleSizeMB ? `，建议上限 ${platform.maxBundleSizeMB} MB` : ""}）` : "",
     zipInfo ? `- **SHA-256**：\`${zipInfo.sha256}\`` : "",
     "",
     "## 自动体检告警",
     ...(warnings.length > 0 ? warnings.map((w) => `- [!] ${w}`) : ["- 无阻塞告警"]),
     "",
     "## 发布步骤",
-    `1. 打开 ${platform.portalUrl} 并登录创作者账号。`,
-    zipInfo ? `2. 上传本目录下的 \`${path.basename(zipInfo.zipPath)}\`。` : "2. 按平台要求导入项目源码与素材。",
-    "3. 粘贴标题与简介、上传封面图，确认后提交审核。",
+    ...(platform.id === "233-leyuan" ? [
+      "1. 安装官方 233 CLI（Windows：[install.ps1](https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0.2.40/install.ps1)；macOS/Linux：[install.sh](https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0.2.40/install.sh)），阅读安装后的 `.233-agent/233-skill.md`。",
+      "2. 在游戏项目根目录运行 `233 check`，按官方说明运行 `233 auth`。",
+      "3. 运行 `233 bundle-check <ZIP 路径>` 检查生成的 ZIP。如需重打包，使用 `233 bundle-pack <构建目录> <ZIP 路径>`。",
+      "4. 按 233 Skill 完成兼容性复核和预览，准备 `publish.json`、图标、截图、宣传图、视频及封面。更新作品时先用 `233 game/list` 和 `233 game/bind <code>` 绑定。",
+      "5. 用户确认具体提交内容后，运行 `233 publish <ZIP 路径> --compatibility-reviewed` 保存作品版本。",
+      "6. 核对作品编号和版本，用户单独确认提审后运行 `233 game/arraign <gameCode> <gameVersion>`。"
+    ] : [
+      `1. 打开 ${platform.portalUrl} 并登录创作者账号。`,
+      zipInfo ? `2. 上传本目录下的 \`${path.basename(zipInfo.zipPath)}\`。` : "2. 按平台要求导入项目源码与素材。",
+      "3. 粘贴标题与简介、上传封面图，确认后提交审核。",
+    ]),
     "",
     `> 平台备注：${platform.notes}`
   ].filter((l) => l !== "");
@@ -1200,6 +1209,7 @@ function writeLaunchpadHtml(outDir, report, config) {
         ${warns.length > 0 ? `<ul class="warns">${warns.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>` : ""}
         <div class="actions">
           ${portalUrl ? `<a class="btn primary" href="${escapeHtml(portalUrl)}" target="_blank" rel="noopener">打开官方发布后台</a>` : ""}
+          ${r.platformId === "233-leyuan" && r.guidePath ? `<a class="btn" href="./233-leyuan/UPLOAD_CHECKLIST.md">查看 233 CLI 发布指引</a>` : ""}
           ${zipPath ? `<button class="btn" data-copy="${escapeHtml(zipPath)}">复制 ZIP 路径</button>` : ""}
           <button class="btn" data-copy="${escapeHtml(title)}">复制标题</button>
           <button class="btn" data-copy="${escapeHtml(summary)}">复制简介</button>
@@ -1318,7 +1328,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
     };
   }
 
-  if (inspection.totalSizeMB > platform.maxBundleSizeMB) {
+  if (platform.maxBundleSizeMB && inspection.totalSizeMB > platform.maxBundleSizeMB) {
     warnings.push(`当前工程未压缩体积 ${inspection.totalSizeMB} MB，超过该平台常规建议上限 ${platform.maxBundleSizeMB} MB。`);
   }
   if (platform.id === "youtube-playables" && !inspection.signals.hasYtGameSdk) {
@@ -1373,6 +1383,9 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
 
   // Tier B, Tier C, or Meta Horizon non-APK fallback
   if (platform.tier === "B" || platform.tier === "C" || (platform.id === "meta-horizon" && inspection.detectedKind !== "meta-apk")) {
+    if (platform.id === "233-leyuan") {
+      for (const entry of [".233-agent", "publish.json", "publish.config.json"]) extraExcludes.add(entry);
+    }
     const zipInfo = buildZip();
     const guidePath = writeUploadChecklist(platform, platOutDir, inspection, config, zipInfo, warnings);
     const manifestPath = path.join(platOutDir, "manifest.json");
@@ -1409,7 +1422,9 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
       manifestPath,
       warnings,
       nextAction:
-        platform.tier === "B"
+        platform.id === "233-leyuan"
+          ? "已生成 H5 ZIP。按发布核对清单交给官方 233 CLI 复核和发布。"
+          : platform.tier === "B"
           ? `已打包标准 ZIP（${path.basename(zipInfo.zipPath)}），可通过 Agent 浏览器辅助或 Launchpad 上传至 ${platform.portalUrl}。`
           : `已生成工作台交接包，可通过 Launchpad 打开 ${platform.portalUrl} 导入发布。`
     };

@@ -9,7 +9,7 @@
 
 > **Migration Notice (`easygame` is the latest official version)**: Starting from **v2.2.0**, `ai-minigame-publisher` has been renamed to **`easygame`**. All historical releases (`v1.0.0` – `v2.1.0`) and commit records remain intact in [CHANGELOG.md](./CHANGELOG.md). Existing installations continue to work; re-running the installer automatically upgrades to `~/.agents/skills/easygame`, cleans up the legacy folder, and inherits saved local keys from `~/.ai-minigame-publisher/` into `~/.easygame/`.
 
-An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **browse 400+ OpenGame templates, customize with or without an LLM, and publish AI mini-games to 17 platforms** (select one, a preset, or select all) via the built-in **v2.0 Local Studio UI (`publish.mjs studio`)** or CLI.
+An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **browse 400+ OpenGame templates, customize with or without an LLM, and publish AI mini-games to 18 platforms** (select one, a preset, or select all) via the built-in **v2.0 Local Studio UI (`publish.mjs studio`)** or CLI.
 
 It automatically detects your project type, installs missing official platform CLIs, validates and builds clean ZIP packages, uploads via official CLIs / Open Cloud APIs with a two-step confirmation gate, and generates an offline visual publish dashboard (`launchpad.html`) for web-only portals.
 
@@ -91,15 +91,17 @@ The skill automatically:
 
 ---
 
-## Supported 17 Platforms
+## Supported 18 Platforms
 
 | Tier | Platforms | Automation Mode |
 | :--- | :--- | :--- |
 | **Tier A: Official CLI / Open API (8)** | **Douyin Xiaozhan**, **Douyin Interest Card**, **Bilibili Toy**, **TapTap Maker**, **TapTap Play**, **Roblox Build** (Open Cloud API), **Meta Horizon** (`.apk` via `ovr-platform-util`), **itch.io** (official `butler` CLI / ZIP fallback) | Automated check, package, preview upload, and confirmed submission |
-| **Tier B: Validated ZIP + Launchpad / Browser Assist (6)** | **Xiaohongshu Widget**, **YouTube Playables Builder**, **Google Playground**, **CrazyGames**, **WeChat Mini Game**, **Telegram Mini App** | Scans external URLs, size caps & SDK hooks (`ytgame` / CrazyGames / Telegram), builds clean ZIPs + `launchpad.html` |
+| **Tier B: Validated ZIP + Launchpad / Browser Assist (7)** | **Xiaohongshu Widget**, **YouTube Playables Builder**, **Google Playground**, **CrazyGames**, **WeChat Mini Game**, **Telegram Mini App**, **233 Leyuan** | Scans external URLs, size caps & SDK hooks (`ytgame` / CrazyGames / Telegram), builds clean ZIPs + `launchpad.html` |
 | **Tier C: Studio Handoff Bundle (3)** | **Tencent Youdianling (CraftBuddy)**, **NetEase Xingxia**, **Unity Spark** | Generates clean source archive + `HANDOFF_GUIDE.md` + portal shortcut |
 
-Built-in presets (`--preset`): `all` (17), `opengame-combo` (6), `cli-auto` (8), `cn-h5` (7), `global` (8), `indie-web` (5), `traffic-viral`, `monetize-ads`, `story-narrative`.
+233 Leyuan (`233-leyuan`) generates an H5 ZIP and a checklist for publishing with the official 233 CLI.
+
+Built-in presets (`--preset`): `all` (18), `opengame-combo` (6), `cli-auto` (8), `cn-h5` (8), `global` (8), `indie-web` (5), `traffic-viral`, `monetize-ads`, `story-narrative`.
 
 ---
 
@@ -127,7 +129,7 @@ Try it immediately with the included `examples/demo-h5` sample game:
 # Launch the local visual studio (browse 400+ OpenGame templates, customize, select-all & publish)
 node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
 
-# List all 17 platforms and 9 presets
+# List all 18 platforms and 9 presets
 node ~/.agents/skills/easygame/scripts/publish.mjs list
 
 # Check installed CLIs, env vars, and live login state (--auth)

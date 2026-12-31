@@ -2,9 +2,9 @@
 name: easygame
 display_name: 拍片哥EasyGame — AI 小游戏多平台一键发布与工作台
 display_name_en: 拍片哥EasyGame — AI Mini-Game Multi-Platform Studio & Publisher
-description: 开箱即用的 AI 小游戏多平台一键发布与本地可视化工作台技能（EasyGame v2.2，原 ai-minigame-publisher），覆盖全部 17 个主流平台，内置 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、扫码/填 Key 登录、零大模型改皮试玩、可选可视化 AI 配置与一句话二创、支持勾选/全选一键上架）。当用户说“打开 EasyGame”“一键发布小游戏”“打开小游戏工作台”“看看 OpenGame 模板”“多平台发布”“选几个平台发布”“把 OpenGame 游戏发出去”时启用本技能。
-description_zh: 内置本地 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮与可选大模型二创），并把小游戏一键打包发布到 17 个国内外平台。
-description_en: Built-in Local Studio (36 curated + 400+ dynamic OpenGame templates, no-LLM customization & optional LLM remix) plus multi-select / select-all publishing across 17 platforms.
+description: 开箱即用的 AI 小游戏多平台一键发布与本地可视化工作台技能（EasyGame v2.2，原 ai-minigame-publisher），覆盖全部 18 个主流平台，内置 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、扫码/填 Key 登录、零大模型改皮试玩、可选可视化 AI 配置与一句话二创、支持勾选/全选一键上架）。当用户说“打开 EasyGame”“一键发布小游戏”“打开小游戏工作台”“看看 OpenGame 模板”“多平台发布”“选几个平台发布”“把 OpenGame 游戏发出去”时启用本技能。
+description_zh: 内置本地 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮与可选大模型二创），并把小游戏一键打包发布到 18 个国内外平台。
+description_en: Built-in Local Studio (36 curated + 400+ dynamic OpenGame templates, no-LLM customization & optional LLM remix) plus multi-select / select-all publishing across 18 platforms.
 examples_zh:
   - "一键发布我的小游戏"
   - "帮我选 Bilibili Toy、TapTap Play 和小红书小工具发布"
@@ -19,10 +19,10 @@ author: "paipiange2"
 
 # EasyGame — AI 小游戏多平台一键发布 Skill (`easygame`，原 `ai-minigame-publisher`)
 
-本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 **17 个平台**统一收口到一条闭环流水线里，并原生支持 **OpenGame**（`nexu-io/opengame`）模板自动识别：
+本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 **18 个平台**统一收口到一条闭环流水线里，并原生支持 **OpenGame**（`nexu-io/opengame`）模板自动识别：
 
 - **Tier A（官方 CLI / Open Cloud API 全自动直发，8 个）**：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、Roblox Build、Meta Horizon（原生 APK 模式）、itch.io（官方 `butler` CLI / ZIP 回退）。
-- **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，6 个）**：小红书小工具、YouTube Playables Builder、Google Playground、CrazyGames、微信小游戏、Telegram Mini App。
+- **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，7 个）**：小红书小工具、YouTube Playables Builder、Google Playground、CrazyGames、微信小游戏、Telegram Mini App、233 乐园。
 - **Tier C（云端工作台交接包 + 浏览器辅助 / 一键发布台，3 个）**：腾讯游点灵、网易星匣、Unity Spark。
 
 **默认小白快捷入口**：当用户刚安装完本技能、说“打开 EasyGame / 打开工作台 / 开始用”或未指定具体命令行参数时，优先在后台启动本地可视化工作台（`node <skill-dir>/scripts/publish.mjs studio`）并把 `http://127.0.0.1:4173` 发给用户，让用户直接点选模板、扫码/填 Key 登录、可视化配 AI 并一键发布。
@@ -39,8 +39,8 @@ node <skill-dir>/scripts/publish.mjs <command> [args...]
 
 | 子命令 | 用途 |
 | :--- | :--- |
-| `studio [--workspace <dir>] [--port 4173] [--no-open]` | **启动本地可视化工作台（`http://127.0.0.1:4173`）**：内置 36 个 OpenGame 精选模板 + 一键动态拉取全部 400+ 目录、零大模型基础改皮与 WebP→PNG 转换、可选配大模型一句话二创、17 平台单选/全选一键上架 |
-| `list [--json]` | 列出全部 17 个平台及 9 组一键发布预设（含 `opengame-combo`、`indie-web`、`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
+| `studio [--workspace <dir>] [--port 4173] [--no-open]` | **启动本地可视化工作台（`http://127.0.0.1:4173`）**：内置 36 个 OpenGame 精选模板 + 一键动态拉取全部 400+ 目录、零大模型基础改皮与 WebP→PNG 转换、可选配大模型一句话二创、18 平台单选/全选一键上架 |
+| `list [--json]` | 列出全部 18 个平台及 9 组一键发布预设（含 `opengame-combo`、`indie-web`、`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
 | `doctor [--platforms a,b \| --preset name] [--auth] [--json]` | 体检本机官方 CLI、配套技能及环境变量是否就绪；加 `--auth` 可同时探测各平台真实登录态与资格 |
 | `setup [--platforms a,b \| --preset name] [--yes] [--json]` | **一键自动补装**缺失的官方 CLI（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap CLI）；不带 `--yes` 只打印安装计划，加 `--yes` 自动安装并复检 |
 | `login [--platforms a,b \| --preset name] [--dry-run] [--json]` | **统一登录引导**：跳过已登录平台，按顺序为未登录平台拉起官方授权链接或登录命令 |
@@ -90,6 +90,7 @@ node <skill-dir>/scripts/publish.mjs doctor --json
    node <skill-dir>/scripts/publish.mjs run "<projectDir>" --platforms "<ids>" --out "<outDir>" --execute --json
    ```
    这一步会同步完成：
+   - 233 乐园按核对清单交接官方 233 CLI。完成兼容性复核和用户确认后保存作品，提审单独确认。
    - 所有 Tier B / Tier C 平台的合规 ZIP 打包、清单生成和可视化 `<outDir>/launchpad.html` 一键发布台；
    - 所有已登录 Tier A 平台的预览/草稿上传（Bilibili Toy 生成预览链接、TapTap 上传包体、抖音小站上传草稿、抖音兴趣卡跑 `publish check`、Roblox 上传 `Saved` 版本；`itch-io` 的 `butler push` 会直接更新线上频道，默认先停在 `ready` 等确认）。
 2. **仅需一次总确认，即可正式送审全部 CLI 平台**：
@@ -114,7 +115,7 @@ node <skill-dir>/scripts/publish.mjs doctor --json
 
 ## 按需查阅的参考手册
 
-- [references/platform-matrix.md](./references/platform-matrix.md)：17 平台分级矩阵与 9 组一键预设。
+- [references/platform-matrix.md](./references/platform-matrix.md)：18 平台分级矩阵与 9 组一键预设。
 - [references/opengame-integration.md](./references/opengame-integration.md)：配合 OpenGame（3 分钟造 3D/H5 游戏 + 一键多端发布）端到端实战手册。
 - [references/cli-adapters.md](./references/cli-adapters.md)：Tier A 官方 CLI/API（含 `butler`）实测参数与授权细节。
 - [references/package-and-handoff.md](./references/package-and-handoff.md)：Tier B 打包体检项与 Tier C 工作台交接规范。
