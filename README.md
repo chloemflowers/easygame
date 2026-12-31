@@ -230,6 +230,13 @@ node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bi
                     <sub><b>YuY</b></sub>
                 </a>
             </td>
+            <td align="center">
+                <a href="https://github.com/kaiyuangong">
+                    <img src="https://avatars.githubusercontent.com/u/41500569?v=4" width="80;" alt="kaiyuangong"/>
+                    <br />
+                    <sub><b>Kaiyuan GONG</b></sub>
+                </a>
+            </td>
 		</tr>
 	<tbody>
 </table>
