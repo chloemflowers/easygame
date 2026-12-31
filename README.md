@@ -213,6 +213,26 @@ node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bi
 感谢所有为本项目提供代码的朋友：
 
 <!-- readme: contributors -start -->
+<table>
+	<tbody>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/paipiange2">
+                    <img src="https://avatars.githubusercontent.com/u/332392693?v=4" width="80;" alt="paipiange2"/>
+                    <br />
+                    <sub><b>拍片哥 / 拍片哥AI</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/LinYjie">
+                    <img src="https://avatars.githubusercontent.com/u/88996819?v=4" width="80;" alt="LinYjie"/>
+                    <br />
+                    <sub><b>YuY</b></sub>
+                </a>
+            </td>
+		</tr>
+	<tbody>
+</table>
 <!-- readme: contributors -end -->
 
 ## License
