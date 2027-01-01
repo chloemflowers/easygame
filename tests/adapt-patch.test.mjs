@@ -93,6 +93,24 @@ test("a failed second rename restores the first file and clears staging files", 
   for (const [file, text] of Object.entries(sources)) assert.equal(read(file), text);
 });
 
+test("a transient rename lock retries without leaving staging files", t => {
+  const { edit, run, read, root } = fixture(t, { "main.js": "draw();" });
+  const rename = fs.renameSync;
+  let failures = 2;
+  try {
+    fs.renameSync = (from, to) => {
+      if (to === path.join(root, "main.js") && failures-- > 0)
+        throw Object.assign(new Error("locked"), { code: "EBUSY" });
+      return rename(from, to);
+    };
+    run([edit("draw();", `draw();\n${event}`)]);
+  } finally {
+    fs.renameSync = rename;
+  }
+  assert.match(read("main.js"), /easygame:ready/);
+  assert.deepEqual(fs.readdirSync(root), ["main.js"]);
+});
+
 test("even allowed paths cannot address protected files, aliases, traversal or links", t => {
   const { root, edit, run } = fixture(t);
   const target = path.join(root, "main.js");

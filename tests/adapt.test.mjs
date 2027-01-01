@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { plan } from "../.agents/skills/easygame/scripts/adapt/plan.mjs";
 import { build, runJob, resumeJob } from "../.agents/skills/easygame/scripts/adapt/pipeline.mjs";
 import { createJob, jobStatus } from "../.agents/skills/easygame/scripts/adapt/jobs.mjs";
-import { inventory, read } from "../.agents/skills/easygame/scripts/adapt/snapshot.mjs";
+import { inventory, read, source, write } from "../.agents/skills/easygame/scripts/adapt/snapshot.mjs";
 import { checkAssets, unpackCandidate } from "../.agents/skills/easygame/scripts/adapt/validate.mjs";
 import { createZipFromDir } from "../.agents/skills/easygame/scripts/publish.mjs";
 
@@ -28,6 +28,21 @@ function setup(t) {
   fs.cpSync(fixture, project, { recursive: true });
   return { tmp, project };
 }
+
+test("atomic record writes retry transient Windows rename locks", t => {
+  const { tmp } = setup(t);
+  const dir = path.join(tmp, "records");
+  const original = fs.renameSync;
+  let failures = 2;
+  fs.renameSync = (from, to) => {
+    if (failures-- > 0) throw Object.assign(new Error("locked"), { code: "EBUSY" });
+    return original(from, to);
+  };
+  t.after(() => { fs.renameSync = original; });
+  write(path.join(dir, "record.json"), { ok:true });
+  assert.deepEqual(read(path.join(dir, "record.json")), { ok:true });
+  assert.deepEqual(fs.readdirSync(dir), ["record.json"]);
+});
 
 test("frozen game ZIPs ignore staging times, but retain changes to asset bytes", t => {
   const {project,tmp}=setup(t);
@@ -50,6 +65,17 @@ test("plan deduplicates targets and blocks YouTube without a ready hook", t => {
   assert.deepEqual(report.targets[1].blockers, ["READY_HOOK_MISSING"]);
   assert.equal(plan(project, platforms).report.planId, report.planId);
   assert.throws(() => plan(project, ["invalid"]), { code: "BAD_PLATFORM" });
+});
+
+test("ready hook detection only accepts executable inline scripts", t => {
+  const { project } = setup(t);
+  const file = path.join(project, "index.html");
+  const html = fs.readFileSync(file, "utf8");
+  const hook = `<script>document.dispatchEvent(new Event("easygame:ready"));</script>`;
+  fs.writeFileSync(file, html.replace("</body>", `<!-- ${hook} --><template>${hook}</template><script type="text/template">${hook}</script></body>`));
+  assert.deepEqual(plan(project, ["youtube-playables"]).report.targets[0].blockers, ["READY_HOOK_MISSING"]);
+  fs.writeFileSync(file, html.replace("</body>", `${hook}</body>`));
+  assert.equal(plan(project, ["youtube-playables"]).report.targets[0].readiness, "ready");
 });
 
 test("an asset-only edit invalidates a queued plan before packaging", async t => {
@@ -99,6 +125,51 @@ for (const [source, ref, replacement] of [
       err.code === "MISSING_RESOURCE" && err.message.includes(source) && err.message.includes(replacement));
   });
 }
+
+test("asset scan ignores commented and template-only tags but keeps line numbers", t => {
+  const { project } = setup(t);
+  const file = path.join(project, "index.html");
+  const html = fs.readFileSync(file, "utf8");
+  const inert = `<!-- <img src="missing-comment.png"> -->\n` +
+    `<template><img src="missing-template.png"><script>const x = "url(missing-template.css)"</script></template>\n`;
+  fs.writeFileSync(file, html.replace("<body>", `<body>${inert}`));
+  assert.deepEqual(checkAssets(project), []);
+  fs.appendFileSync(path.join(project, "css/ui.css"), `\n/* url(missing-comment.png) */\n`);
+  assert.deepEqual(checkAssets(project), []);
+  fs.writeFileSync(file, html.replace("</body>", `<template><img src="missing-open-template.png"></body>`));
+  assert.deepEqual(checkAssets(project), []);
+  fs.writeFileSync(file, html.replace("<body>", `<body><img\n src="missing-line.png">`));
+  assert.throws(() => checkAssets(project), err => err.code === "MISSING_RESOURCE" && err.location.line === 5);
+  fs.writeFileSync(file, html.replace("<body>", `<body><img src=missing-unquoted.png>`));
+  assert.throws(() => checkAssets(project), err =>
+    err.code === "MISSING_RESOURCE" && err.message.includes("missing-unquoted.png"));
+  const inertImports = `<!-- <script>import "./missing-comment.js"</script> -->` +
+    `<template><script>import "./missing-template.js"</script></template>` +
+    `<div data-x='import "./missing-attr.js"'></div>`;
+  fs.writeFileSync(file, html.replace("<body>", `<body>${inertImports}`));
+  assert.deepEqual(checkAssets(project), []);
+  fs.writeFileSync(file, html.replace("</body>", `<script type="module">\nimport "./missing-inline.js";\n</script></body>`));
+  assert.throws(() => checkAssets(project), err =>
+    err.code === "MISSING_RESOURCE" && err.message.includes("./missing-inline.js") && err.location.line === 6);
+});
+
+test("source profile ignores commented and template-only title and canvas", t => {
+  const { project } = setup(t);
+  const file = path.join(project, "index.html");
+  const html = fs.readFileSync(file, "utf8");
+  const decoy = `<!-- <title>Fake</title><canvas></canvas> -->` +
+    `<template><title>Template</title><canvas></canvas></template>`;
+  const configFile = path.join(project, "publish.config.json");
+  const config = read(configFile);
+  fs.writeFileSync(configFile, JSON.stringify({ adapt: config.adapt }));
+  fs.writeFileSync(file, html.replace("<head>", `<head>${decoy}`));
+  assert.deepEqual(source(project).profile.renderers, ["dom"]);
+  assert.equal(source(project).profile.title, "点亮星星");
+  fs.writeFileSync(file, html.replace("<title>点亮星星</title>", "<title>   </title>"));
+  assert.equal(source(project).profile.title, "game");
+  fs.writeFileSync(file, html.replace("<body>", "<body><canvas></canvas>"));
+  assert.deepEqual(source(project).profile.renderers, ["canvas"]);
+});
 
 test("missing CSS asset prevents release for every target", async t => {
   const { project } = setup(t);

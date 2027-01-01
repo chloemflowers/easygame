@@ -19,12 +19,28 @@ function parseEntry(source) {
 
 // Only the final direct invocation of a locally declared async function
 // has an observable completion here. Never guess at detached work.
+function topAwait(node) {
+  if (!node?.type) return false;
+  if (node.type==="AwaitExpression") return true;
+  if (node.type==="ForOfStatement" && node.await) return true;
+  if (["FunctionDeclaration","FunctionExpression","ArrowFunctionExpression"].includes(node.type)) return false;
+  for (const [key, child] of Object.entries(node)) {
+    if (["start","end","loc","range"].includes(key)) continue;
+    if (Array.isArray(child) ? child.some(topAwait) : child?.type && topAwait(child)) return true;
+  }
+  return false;
+}
+
 function startup(source) {
   const body=parseEntry(source);
   const last=body.at(-1), call=last?.expression;
-  if (last?.type!=="ExpressionStatement" || last.loc.start.line!==last.loc.end.line ||
-      last.loc.start.column!==0) rejectContext();
+  const awaited=body.some(topAwait);
+  if (last?.type!=="ExpressionStatement" && !awaited) rejectContext();
+  if (last && (last.loc.start.line!==last.loc.end.line || last.loc.start.column!==0)) rejectContext();
   const line=last.loc.start.line;
+  // Module top-level await delays everything after it, including a ready
+  // dispatch inserted after the last statement.
+  if (awaited) return {line};
   if (call.type==="CallExpression" && body.some(n=>n.type==="ImportDeclaration" &&
       n.specifiers.some(s=>s.local.name===call.callee.name))) rejectContext();
   if (!/\b(?:async|await|setTimeout|requestAnimationFrame|fetch|Promise|queueMicrotask)\b|\.\s*then\s*\(/.test(source.snippet))

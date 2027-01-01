@@ -64,6 +64,25 @@ test("compact waits for successful async startup and rejects ambiguous timing",a
   assert.throws(()=>requestFor("init();",{partial:true}),{code:"NO_SAFE_CONTEXT"});
 });
 
+test("compact places ready after module top-level await without guessing",()=>{
+  const requestFor=snippet=>compactRequest({...task,
+    sources:[{file,baseSha256,startLine:1,snippet}]});
+  for (const [code, before] of [
+    ["await init();","await init();"],
+    ["const data = await load();\nrender(data);","render(data);"]
+  ]) {
+    const [edit]=requestFor(code).decode({insertAfter:"1"}).edits;
+    assert.equal(edit.before,before);
+    assert.ok(edit.after.startsWith(before+"\n"));
+    assert.match(edit.after,/easygame:ready/);
+  }
+  for (const bad of [
+    "async function init() { await load(); }\nrender();",
+    "await init()",
+    "await (async () => {\n  render();\n})();"
+  ]) assert.throws(()=>requestFor(bad),{code:"NO_SAFE_CONTEXT"});
+});
+
 test("cross-module patch only supplies a DOM argument to the observed imported binding",()=>{
   const runtime={...task,issue:"PAGE_ERROR",location:{file,line:2,importedCall:"src/ui.js"},
     sources:[{file,baseSha256,startLine:1,snippet:"import { layout as fit } from './ui.js';\nfit();"}]};

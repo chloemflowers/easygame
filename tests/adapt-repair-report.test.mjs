@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { engineHint, policy } from "../.agents/skills/easygame/scripts/adapt/model.mjs";
+import { engineHint, excerpts, policy, sourceScope } from "../.agents/skills/easygame/scripts/adapt/model.mjs";
 import { source } from "../.agents/skills/easygame/scripts/adapt/snapshot.mjs";
 import { attemptTarget } from "../.agents/skills/easygame/scripts/adapt/repair.mjs";
 import { repairReport } from "../.agents/skills/easygame/scripts/adapt/repair-report.mjs";
@@ -52,6 +52,40 @@ test("engine grouping requires a referenced runtime and matching application usa
   const report=repairReport({ai:{engine},targets:[{attempts:[{code:"NO_SAFE_CONTEXT",calls:0}]}]});
   assert.equal(report.byEngine.phaser.entered,1);
   assert.equal(report.byFinalResult.NO_SAFE_CONTEXT.calls,0);
+});
+
+test("model excerpts ignore non-executable script blocks",t=>{
+  const dir=temp(t);
+  fs.writeFileSync(path.join(dir,"game.js"),"render();");
+  fs.writeFileSync(path.join(dir,"three.min.js"),"");
+  fs.writeFileSync(path.join(dir,"index.html"),
+    `<script type="text/template"><button onclick="render()">secret</button></script>` +
+    `<script src=./game.js></script>`);
+  assert.deepEqual(sourceScope(source(dir)), ["game.js"]);
+  fs.writeFileSync(path.join(dir,"game data.js"),"render();");
+  fs.writeFileSync(path.join(dir,"index.html"),`<script src="./game%20data.js"></script>`);
+  assert.deepEqual(sourceScope(source(dir)), ["game data.js"]);
+  fs.writeFileSync(path.join(dir,"index.html"),
+    `<script src="./three.min.js"></script>` +
+    `<script type="x-shader/x-vertex">new Phaser.Game()</script>` +
+    `<script type="text/template"><button onclick="render()">secret</button></script>` +
+    `<script type="module">new THREE.Scene(); render();</script>`);
+  assert.equal(engineHint(source(dir)),"three");
+  const snippets=excerpts(dir,["index.html"]);
+  assert.equal(snippets.length,1);
+  assert.match(snippets[0].snippet,/new THREE\.Scene/);
+  assert.ok(!snippets[0].snippet.includes("secret"));
+  fs.writeFileSync(path.join(dir,"index.html"),
+    `<!-- <script>new Phaser.Game(); secret()</script> -->` +
+    `<div data-note="<script>new Phaser.Game(); secret()</script>"></div>` +
+    `<script src="./three.min.js"></script>` +
+    `<script>\nnew THREE.Scene();\nrender();\n</script>`);
+  assert.equal(engineHint(source(dir)),"three");
+  const commented=excerpts(dir,["index.html"]);
+  assert.equal(commented.length,1);
+  assert.equal(commented[0].startLine,1);
+  assert.match(commented[0].snippet,/new THREE\.Scene/);
+  assert.ok(!commented[0].snippet.includes("secret"));
 });
 
 test("attemptTarget measures recorded retries, revalidated cache, budget refusal and unreported usage",async t=>{

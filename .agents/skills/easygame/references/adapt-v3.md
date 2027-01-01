@@ -112,7 +112,7 @@ node "$scripts/adapt.mjs" verify $job.releaseId --platforms itch-io,taptap-play
 }
 ```
 
-配置 `seed` 后，`replay.json` 记录 `seed` 原样副本；每次加载完成时在 `loads[].storage` 写入 `{localStorage, sessionStorage, indexedDB}` 快照，回放结束写入最终 `trace.storage`（读取失败记 `storageError`，不掩盖原回放结果）。迁移应先写新存档，等下一次启动成功读出后再删除旧键；读档验证失败、旧版不兼容或旧存档损坏时应保留原字节，不能先删除旧键或将其覆盖成默认值。`seed` 随 `release.verification.seed` 冻结，`verify` 会复现相同的初始存档与快照。限定值只覆盖该平台本地浏览器存储的前置状态，不涉及真实账号或云端存档；`node scripts/check-save-migration.mjs` 用不兼容版本、损坏旧档、双写中断和“先删旧键再写坏新档”的负例检查迁移与读档证据。
+配置 `seed` 后，`replay.json` 记录 `seed` 原样副本；每次加载完成时在 `loads[].storage` 写入 `{localStorage, sessionStorage, indexedDB}` 快照，回放结束写入最终 `trace.storage`（读取失败记 `storageError`，不掩盖原回放结果）。`seed` 的 IndexedDB 名称、仓库名与记录值中形如 `__proto__` 的自有属性会跨浏览器边界保留，同一仓库重复 key 会被拒绝。迁移应先写新存档，等下一次启动成功读出后再删除旧键；读档验证失败、旧版不兼容或旧存档损坏时应保留原字节，不能先删除旧键或将其覆盖成默认值。`seed` 随 `release.verification.seed` 冻结，`verify` 会复现相同的初始存档与快照。限定值只覆盖该平台本地浏览器存储的前置状态，不涉及真实账号或云端存档；`node scripts/check-save-migration.mjs` 用 9 类场景（含 YouTube / Telegram 目标端正常 SDK 与 SDK 离线回放、关页重开、双档损坏）和两例破坏原档的缺陷负例检查迁移与读档证据，SDK 场景还会对冻结版本重新执行 `verifyRelease` 并核对复验的离线回放。
 
 ## AI 修复和任务恢复
 

@@ -28,9 +28,9 @@ Ubuntu 24.04.5（WSL2，Node 22.14.0，同版本 Chromium）独立构建并回�
 | 延迟加载、方法绑定、连续故障、并发乱序、文字命中后异步报错 | 5 × 7 步 | `node scripts/check-async-ai.mjs --verify runs/async-ai-0JetZ7` |
 | Three.js 珊瑚吞潮：半局读档、通关恢复、清档与第二局 | 2 × 19 步 | `node scripts/check-reef-resume.mjs --verify runs/reef-resume-lr3grX` |
 | 拾珠潜航：六端 localStorage 和 IndexedDB 写入、覆盖与清除，含刷新与关页重开 | 6 × 30 步 | `node scripts/check-saves.mjs --verify runs/saves-qaKIgN` |
-| 灯塔拾贝：六端旧版存档迁移读档验证，保留原档直至新档读回成功 | 6 × 24 步 | `node scripts/check-save-migration.mjs --verify runs/migration-N1MIiT` |
+| 灯塔拾贝：六端旧版存档迁移读档验证，保留原档直至新档读回成功 | 6 × 24 步 | `node scripts/check-save-migration.mjs --verify runs/migration-mqI0Mr` |
 
-`node scripts/check-saves.mjs` 可从仓库夹具新建完整任务，额外验证三种丢档错误，包括错误使用 sessionStorage。`node scripts/check-save-migration.mjs` 用 `adapt.seed` 预置旧版存档，除六端迁移外还覆盖版本不兼容、旧档损坏、双写中断四类保档场景，并拒绝先删旧键再写坏新档的缺陷迁移。前两项新建任务还需本机已授权的模型服务，Three.js 需锁定语料。`--verify` 需要本地留存的 `jobs/`、`releases/` 和 `report.json`。以上均为本地浏览器测试，同一浏览器上下文的重载保留存储。详见[开发记录](easygame-v3-progress.md)和[模型指标](../runs/eg-batch-metrics.json)。
+`node scripts/check-saves.mjs` 可从仓库夹具新建完整任务，额外验证三种丢档错误，包括错误使用 sessionStorage。`node scripts/check-save-migration.mjs` 用 `adapt.seed` 预置旧版存档，除六端迁移外还覆盖版本不兼容、旧档损坏、双写中断、双档损坏和新档损坏且旧版不兼容等 9 类场景，并把损坏旧档与双写中断场景分别放到 YouTube、Telegram 目标端，同时审计正常 SDK、SDK 离线回放及冻结版本复验的存档快照；关页重开场景验证迁移读回；两例破坏原档的缺陷迁移均被拒绝封存。报告 v1–v6 的 `--verify` 兼容，`--verify` 需要本地留存的 `jobs/`、`releases/`、`verifications/` 和 `report.json`。前两项新建任务还需本机已授权的模型服务，Three.js 需锁定语料。以上均为本地浏览器测试，同一浏览器上下文的重载保留存储。详见[开发记录](easygame-v3-progress.md)和[模型指标](../runs/eg-batch-metrics.json)。
 
 只读对比 Windows 与 Ubuntu 的冻结归档摘要、每步结果、导航、事件和离线覆盖：`node scripts/audit-async.mjs runs/async-ai-0JetZ7 runs/reef-resume-lr3grX runs/saves-qaKIgN runs/eg-tab-linux`。本次[汇总](../runs/eg-tab-comparison.json)每系统主回放 253 步，离线 93 步另计，3 组丢档负例不计作平台通过数。
 

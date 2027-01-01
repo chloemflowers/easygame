@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
-import { digest, fail, store, write } from "./snapshot.mjs";
+import { digest, fail, move, store, write } from "./snapshot.mjs";
 
 const ttl = 5 * 60_000;
 
@@ -137,7 +137,7 @@ export function claimSubmission(release, prepared) {
     const receipt = { attemptId, status: result.status, code: result.code, at: new Date().toISOString(), remote: result.remote };
     write(path.join(dir, "receipt.json"), receipt);
     if (["needs_config", "needs_cli", "needs_auth", "rejected", "failed"].includes(result.status))
-      fs.renameSync(dir, `${dir}-${attemptId}`);
+      move(dir, `${dir}-${attemptId}`);
     return receipt;
   };
 }

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { digest, fail, inside } from "./snapshot.mjs";
+import { executableScript, htmlScripts, scriptSrc } from "./html-scripts.mjs";
 import { compactRequest } from "./compact.mjs";
 import { referenceContext } from "./reference.mjs";
 import { typeContext } from "./type-context.mjs";
@@ -38,14 +39,21 @@ export function policy(mode="off", options={}) {
 }
 
 const sensitive = /(?:bearer\s+\S+|(?:auth(?:orization)?|passw(?:or)?d|secret|(?:access[_-]?)?token|api[_-]?key|private[_-]?key)["']?\s*[:=]|sk-[\w-]{12,}|-----BEGIN |\b[a-z]:[\\/]|\/(?:home|Users)\/|https?:\/\/[^/]+@|https?:\/\/[^\s"']+\?)/i;
+function scriptFile(ref) {
+  if (!ref) return undefined;
+  try { return path.posix.normalize(decodeURIComponent(ref.split(/[?#]/)[0])); }
+  catch { return undefined; }
+}
+
 export function sourceScope(src) {
   const html=fs.readFileSync(path.join(src.web,"index.html"),"utf8");
-  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  const scripts=htmlScripts(html);
   const entries=new Set();
-  for (const [,attrs,code] of scripts) {
-    const ref=attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
-    if (ref) entries.add(path.posix.normalize(ref.split(/[?#]/)[0]));
-    else if (code.trim() && !/type\s*=\s*["'](?:application\/json|importmap)/i.test(attrs)) entries.add("index.html");
+  for (const {attrs,code} of scripts) {
+    if (!executableScript(attrs)) continue;
+    const ref=scriptFile(scriptSrc(attrs));
+    if (ref) entries.add(ref);
+    else if (!scriptSrc(attrs) && code.trim()) entries.add("index.html");
   }
   return src.tree.files.filter(([name])=>entries.has(name)&&
     (name==="index.html"||/\.m?js$/i.test(name)) &&
@@ -57,13 +65,15 @@ export function sourceScope(src) {
 // required. A name alone isn't evidence of engine support or a native game.
 export function engineHint(src) {
   const html=fs.readFileSync(path.join(src.web,"index.html"),"utf8");
-  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  const scripts=htmlScripts(html);
   const local=new Map(src.tree.files);
   const loaded=new Set(),code=[];
   let remaining=256*1024;
-  for (const [,attrs,inline] of scripts) {
-    const ref=attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
-    const file=ref && path.posix.normalize(ref.split(/[?#]/)[0]);
+  for (const {attrs,code:inline} of scripts) {
+    if (!executableScript(attrs)) continue;
+    const ref=scriptSrc(attrs);
+    const file=scriptFile(ref);
+    if (ref && !file) continue;
     if (file && !local.has(file)) continue;
     const engine=file?.match(/(?:^|\/)(three|phaser)(?:\.min)?\.js$/i)?.[1];
     if (engine) { loaded.add(engine.toLowerCase()); continue; }
@@ -87,11 +97,11 @@ export function excerpts(root,files,location,compact=false,scope) {
     if (fs.statSync(p).size>1024*1024) continue;
     const bytes=fs.readFileSync(p), text=bytes.toString("utf8");
     const blocks=file==="index.html" ?
-      [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
-        .filter(m=>!/\bsrc\s*=|application\/json|importmap/i.test(m[1]))
-        .map(m=>{
-          const prefix=text.slice(0,m.index+m[0].indexOf(">")+1);
-          return {code:m[2],start:prefix.split("\n").length,indent:prefix.length-prefix.lastIndexOf("\n")-1};
+      htmlScripts(text)
+        .filter(({attrs})=>!scriptSrc(attrs) && executableScript(attrs))
+        .map(({attrs,code,tagEnd})=>{
+          const prefix=text.slice(0,tagEnd+1);
+          return {code,start:prefix.split("\n").length,indent:prefix.length-prefix.lastIndexOf("\n")-1};
         }) :
       [{code:text,start:1}];
     for (const {code,start,indent=0} of blocks) {

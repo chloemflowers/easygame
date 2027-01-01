@@ -117,4 +117,6 @@ jobs:
             runs/migration-*/report.json
             runs/migration-*/jobs/**/baseline/replay.json
             runs/migration-*/jobs/**/targets/**/evidence/replay.json
+            runs/migration-*/jobs/**/targets/**/evidence/sdk-offline/replay.json
             runs/migration-*/verifications/**/replay.json
+            runs/migration-*/verifications/**/sdk-offline/replay.json

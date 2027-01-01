@@ -116,6 +116,95 @@ const scenarios = [
       { [newKey]:migrated },
       { [newKey]:migrated }
     ]
+  },
+  {
+    // The same legacy read/retention path when the YouTube SDK fails to load.
+    name:"sdk-offline-corrupt-legacy",
+    platform:"youtube-playables",
+    local:{ [oldKey]:corruptSave },
+    steps:[
+      ...state("旧存档损坏", 0, 0),
+      ...state("旧存档损坏", 0, 0, {reload:true}),
+      ...state("新航程", 0, 0, {click:"#ignore", requireChange:true}),
+      ...state("已保存", 12, 3, {click:"#reef", requireChange:true}),
+      ...state("继续航程", 12, 3, {reload:true})
+    ],
+    expected:[
+      { [oldKey]:corruptSave },
+      { [oldKey]:corruptSave, [newKey]:migrated },
+      { [oldKey]:corruptSave, [newKey]:migrated }
+    ]
+  },
+  {
+    // The pending double-write state must survive Telegram SDK offline boot.
+    name:"sdk-offline-double-write",
+    platform:"telegram-miniapp",
+    local:{ [oldKey]:legacy, [newKey]:migrated },
+    steps:[
+      ...state("迁移已验证", 12, 3),
+      ...state("继续航程", 12, 3, {reload:true}),
+      ...state("已保存", 24, 6, {click:"#reef", requireChange:true}),
+      ...state("继续航程", 24, 6, {reload:true})
+    ],
+    expected:[
+      { [newKey]:migrated },
+      { [newKey]:advanced },
+      { [newKey]:advanced }
+    ]
+  },
+  {
+    // Both the new and legacy saves are corrupt; neither byte string is overwritten.
+    name:"both-saves-corrupt",
+    local:{ [oldKey]:corruptSave, [newKey]:corruptSave },
+    steps:[
+      ...state("新存档损坏，旧存档也损坏", 0, 0),
+      ...state("新存档损坏，旧存档也损坏", 0, 0, {reload:true}),
+      ...state("新航程", 0, 0, {click:"#ignore", requireChange:true}),
+      ...state("已保存", 12, 3, {click:"#reef", requireChange:true}),
+      ...state("继续航程", 12, 3, {reload:true})
+    ],
+    expected:[
+      { [oldKey]:corruptSave, [newKey]:corruptSave },
+      { [oldKey]:corruptSave, [newKey]:migrated },
+      { [oldKey]:corruptSave, [newKey]:migrated }
+    ]
+  },
+  {
+    // A corrupt new save with an incompatible legacy version keeps both raw values.
+    name:"corrupt-new-incompatible-legacy",
+    local:{ [oldKey]:incompatibleSave, [newKey]:corruptSave },
+    steps:[
+      ...state("新存档损坏，旧版不兼容", 0, 0),
+      ...state("新存档损坏，旧版不兼容", 0, 0, {reload:true}),
+      ...state("新航程", 0, 0, {click:"#ignore", requireChange:true}),
+      ...state("已保存", 12, 3, {click:"#reef", requireChange:true}),
+      ...state("继续航程", 12, 3, {reload:true})
+    ],
+    expected:[
+      { [oldKey]:incompatibleSave, [newKey]:corruptSave },
+      { [oldKey]:incompatibleSave, [newKey]:migrated },
+      { [oldKey]:incompatibleSave, [newKey]:migrated }
+    ]
+  },
+  {
+    // Closing the tab keeps durable storage, so migration still verifies on reopen.
+    name:"reopen-verifies-migration",
+    platform:"taptap-play",
+    local:{ [oldKey]:legacy },
+    steps:[
+      ...state("发现旧版存档", 12, 3),
+      ...state("迁移完成，刷新后验证", 12, 3, {click:"#migrate", requireChange:true}),
+      ...state("迁移已验证", 12, 3, {reopen:true}),
+      ...state("继续航程", 12, 3, {reopen:true}),
+      ...state("已保存", 24, 6, {click:"#reef", requireChange:true}),
+      ...state("继续航程", 24, 6, {reopen:true})
+    ],
+    expected:[
+      { [oldKey]:legacy, [newKey]:migrated },
+      { [newKey]:migrated },
+      { [newKey]:advanced },
+      { [newKey]:advanced }
+    ]
   }
 ];
 
@@ -145,23 +234,28 @@ function auditTrace(dir, trace, { platformId, steps, expected, local, offline = 
   assert.equal(trace.offline, offline);
   assert.equal(trace.embedded, platformId === "itch-io");
   assert.deepEqual(trace.seed, { localStorage:local });
-  const loads = [0, ...steps.flatMap((s, i) => s.reload ? [i+1] : [])];
+  const trackTabs = steps.some(s => s.reopen);
+  const loads = [0, ...steps.flatMap((s, i) => s.reload || s.reopen ? [i+1] : [])];
   assert.deepEqual(trace.loads?.map(l => l.step), loads);
   assert.equal(trace.loads.length, expected.length);
   assert.deepEqual(trace.events, trace.loads.flatMap(l => l.events));
   const adapter = sdk[platformId];
   const expectedEvents = !offline && adapter ? adapter.events : ["ready"];
-  let start = 0;
+  let start = 0, tab = 1;
   for (const [i, load] of trace.loads.entries()) {
     const at = `${platformId} load at step ${load.step}`;
-    assert.equal(load.tab, undefined, `${at}: unexpected reopen tab`);
-    assert.equal(load.navigationType, i ? "reload" : "navigate", `${at}: wrong navigation type`);
+    const reopen = Boolean(steps[load.step-1]?.reopen);
+    if (reopen) tab++;
+    if (trackTabs) assert.equal(load.tab, tab, `${at}: wrong reopen tab`);
+    else assert.equal(load.tab, undefined, `${at}: unexpected reopen tab`);
+    assert.equal(load.navigationType, i && !reopen ? "reload" : "navigate", `${at}: wrong navigation type`);
     for (const key of ["timeOrigin", "gameTimeOrigin"])
       assert.ok(Number.isFinite(load[key]) && load[key] > (i ? trace.loads[i-1][key] : 0), `${at}: stale ${key}`);
     assert.ok(trace.embedded ? load.gameTimeOrigin > load.timeOrigin : load.gameTimeOrigin === load.timeOrigin,
       `${at}: wrong game document`);
     assert.deepEqual(load.events, expectedEvents, `${at}: unexpected events`);
-    assert.equal(load.screenshot, i ? `reload-${load.step}.png` : "start.png", `${at}: wrong screenshot`);
+    const shot = i ? `${reopen ? "reopen" : "reload"}-${load.step}.png` : "start.png";
+    assert.equal(load.screenshot, shot, `${at}: wrong screenshot`);
     assert.ok(fs.statSync(path.join(dir, load.screenshot)).size > 0, `${at}: empty screenshot`);
     assert.equal(load.resourceStart, start, `${at}: resource gap or overlap`);
     const end = load.resourceEnd;
@@ -204,40 +298,101 @@ async function scenario(def) {
   const copy = path.join(home, `scenario-${def.name}`);
   fs.cpSync(fixture, copy, {recursive:true});
   write(path.join(copy, "publish.config.json"), { adapt:{ replay:def.steps, seed:{ localStorage:def.local } } });
-  const job = await build(copy, ["itch-io"], {mode:"off"});
-  return checkScenario(def, job);
+  const job = await build(copy, [def.platform || "itch-io"], {mode:"off"});
+  const row = checkScenario(def, job);
+  if (sdk[def.platform]) Object.assign(row, await verifyScenario(def, job));
+  return row;
+}
+
+async function verifyScenario(def, jobRef) {
+  const platform = def.platform;
+  const dir = record("jobs", jobRef.jobId);
+  const storedJob = read(path.join(dir, "job.json"));
+  const targetRow = storedJob.targets.find(t => t.platformId === platform);
+  const release = read(path.join(record("releases", storedJob.releaseId), "release.json"));
+  assert.deepEqual(release.verification.replay, def.steps);
+  assert.deepEqual(release.verification.seed, { localStorage:def.local });
+  const verification = await verifyRelease(storedJob.releaseId, [platform]);
+  const { verificationId, evidenceDir } = verification;
+  assert.equal(verification.replaySource, "release");
+  assert.equal(verification.replayDigest,
+    digest({ adapt:{ replay:def.steps, seed:{ localStorage:def.local } }, platforms:{ "taptap-play":{} } }));
+  assert.equal(verification.status, "partial", `${def.name}: ${verification.targets[0]?.reason}`);
+  assert.deepEqual(verification.targets.map(t => t.platformId), [platform]);
+  const verified = checkVerification(verification, verificationId, storedJob, targetRow);
+  assert.equal(verified.outcome, "candidate", `${def.name}: ${verified.reason}`);
+  assert.equal(verified.checks.browser.status, "passed");
+  assert.deepEqual(read(path.join(verified.evidence, "result.json")),
+    JSON.parse(JSON.stringify(verified)));
+  const onlineDir = verified.evidence;
+  const online = read(path.join(onlineDir, "replay.json"));
+  auditTrace(onlineDir, online,
+    { platformId:platform, steps:def.steps, expected:def.expected, local:def.local });
+  const offlineDir = path.join(onlineDir, "sdk-offline");
+  const offline = read(path.join(offlineDir, "replay.json"));
+  assert.equal(offline.offline, true);
+  for (const key of ["status", "platformId", "browser", "payloadTreeSha256", "viewport"])
+    assert.deepEqual(offline[key], online[key], `${def.name}: verified offline ${key} drift`);
+  const settled = t => t.steps.map(({ before, ...s }) => s);
+  assert.deepEqual(settled(offline), settled(online), `${def.name}: verified offline step drift`);
+  auditTrace(offlineDir, offline,
+    { platformId:platform, steps:def.steps, expected:def.expected, local:def.local, offline:true });
+  console.log("frozen", def.name, verificationId, verified.outcome);
+  return { frozen:{ outcome:verified.outcome, archiveSha256:verified.archiveSha256,
+    payloadTreeSha256:verified.payloadTreeSha256, official:verified.checks.official,
+    replayDigest:verification.replayDigest } };
 }
 
 function checkScenario(def, job) {
+  const platform = def.platform || "itch-io";
   assert.equal(job.jobId?.startsWith("job_"), true, `${def.name}: missing job`);
   const dir = record("jobs", job.jobId);
   const storedJob = read(path.join(dir, "job.json"));
   const traceFile = path.join(dir, "baseline", "replay.json");
-  const targetFile = path.join(dir, "targets", "itch-io", "evidence", "replay.json");
+  const targetDir = path.join(dir, "targets", platform, "evidence");
+  const targetFile = path.join(targetDir, "replay.json");
   const baseline = read(traceFile);
   const target = read(targetFile);
   assert.equal(storedJob.jobId, job.jobId);
-  assert.equal(storedJob.status, "completed", `${def.name}: ${storedJob.error}`);
+  assert.ok(["completed", "partial"].includes(storedJob.status), `${def.name}: ${storedJob.error}`);
+  assert.equal(storedJob.error, undefined);
   assert.equal(storedJob.baseline.status, "passed");
   const release = read(path.join(record("releases", storedJob.releaseId), "release.json"));
+  assert.deepEqual(release.platforms, [platform]);
   assert.deepEqual(release.verification.replay, def.steps);
   assert.deepEqual(release.verification.seed, { localStorage:def.local });
-  const targetRow = storedJob.targets.find(t => t.platformId === "itch-io");
-  assert.equal(targetRow.outcome, "verified", `${def.name}: ${targetRow.reason}`);
+  const targetRow = storedJob.targets.find(t => t.platformId === platform);
+  assert.ok(["verified", "candidate"].includes(targetRow.outcome), `${def.name}: ${targetRow.reason}`);
+  assert.equal(targetRow.outcome, sdk[platform] ? "candidate" : "verified");
   assert.equal(targetRow.checks.browser.status, "passed");
   auditTrace(path.join(dir, "baseline"), baseline,
     { platformId:"source", steps:def.steps, expected:def.expected, local:def.local });
-  auditTrace(path.join(dir, "targets", "itch-io", "evidence"), target,
-    { platformId:"itch-io", steps:def.steps, expected:def.expected, local:def.local });
+  auditTrace(targetDir, target,
+    { platformId:platform, steps:def.steps, expected:def.expected, local:def.local });
+  const evidence = { baseline:relative(traceFile), target:relative(targetFile) };
+  if (sdk[platform]) {
+    const offlineDir = path.join(targetDir, "sdk-offline");
+    const offlineFile = path.join(offlineDir, "replay.json");
+    const offline = read(offlineFile);
+    assert.equal(offline.offline, true);
+    for (const key of ["status", "platformId", "browser", "payloadTreeSha256", "viewport"])
+      assert.deepEqual(offline[key], target[key], `${def.name}: offline ${key} drift`);
+    const settled = t => t.steps.map(({ before, ...s }) => s);
+    assert.deepEqual(settled(offline), settled(target), `${def.name}: offline step drift`);
+    auditTrace(offlineDir, offline,
+      { platformId:platform, steps:def.steps, expected:def.expected, local:def.local, offline:true });
+    evidence.offline = relative(offlineFile);
+  }
   return {
     name:def.name,
+    ...(def.platform ? { platform } : {}),
     jobId:storedJob.jobId,
     releaseId:storedJob.releaseId,
     seed:def.local,
     loads:target.loads.map(l => l.step),
     expected:def.expected,
     final:def.expected.at(-1),
-    evidence:{ baseline:relative(traceFile), target:relative(targetFile) }
+    evidence
   };
 }
 
@@ -305,8 +460,10 @@ async function verify(job, stored) {
     sourceTreeSha256:verification.sourceTreeSha256, verificationId, rows };
 }
 
-const marker = '      // Keep the legacy key until the next boot reads the new save back.\n' +
-  '      localStorage.setItem(newKey, JSON.stringify({ version:2, depth, pearls }));';
+const markerFor = eol => [
+  '      // Keep the legacy key until the next boot reads the new save back.',
+  '      localStorage.setItem(newKey, JSON.stringify({ version:2, depth, pearls }));'
+].join(eol);
 
 function checkRejected(jobId) {
   const dir = record("jobs", jobId);
@@ -347,6 +504,45 @@ function checkRejected(jobId) {
   };
 }
 
+function checkOverwriteRejected(jobId) {
+  const dir = record("jobs", jobId);
+  const job = read(path.join(dir, "job.json"));
+  const file = path.join(dir, "baseline", "replay.json");
+  const trace = read(file);
+  const def = scenarios.find(s => s.name === "double-write-corrupt-new");
+  assert.equal(job.status, "failed");
+  assert.equal(job.code, "REPLAY_ASSERTION_FAILED", job.error);
+  assert.ok(!job.releaseId && job.targets.every(t => t.outcome === "blocked"));
+  assert.equal(trace.status, "failed");
+  assert.equal(trace.platformId, "source");
+  assert.equal(trace.error.code, job.code);
+  assert.equal(trace.error.location.step, 4);
+  assert.equal(trace.error.location.selector, "#status");
+  assert.deepEqual(trace.seed, { localStorage:def.local });
+  assert.equal(trace.steps.length, 4);
+  assert.equal(trace.steps.at(-1).status, "failed");
+  assert.equal(trace.steps.at(-1).before, "新存档损坏，已回退旧版");
+  assert.equal(trace.steps.at(-1).actual, "迁移已验证");
+  assert.deepEqual(trace.storage.localStorage, { [newKey]:migrated });
+  assert.equal(trace.storageError, undefined);
+  for (const [i, s] of trace.steps.entries()) {
+    const { step:n, status, before, actual, matched, events, ...action } = s;
+    assert.equal(n, i + 1);
+    assert.deepEqual(action, def.steps[i], `Overwrite step ${i + 1} action drift`);
+    assert.equal(status, i === 3 ? "failed" : "passed");
+  }
+  return {
+    name:"overwrite-corrupt-new-at-boot",
+    jobId,
+    code:job.code,
+    step:4,
+    selector:"#status",
+    expected:def.expected[0],
+    actual:trace.storage.localStorage,
+    evidence:relative(file)
+  };
+}
+
 async function main() {
   const fixtureHash = inventory(fixture).sha;
   const project = path.join(home, "save-migration");
@@ -381,23 +577,48 @@ async function main() {
     { adapt:{ replay:positiveSteps, seed:{ localStorage:positiveLocal } } });
   const file = path.join(broken, "index.html");
   const html = fs.readFileSync(file, "utf8");
+  const eol = html.includes("\r\n") ? "\r\n" : "\n";
+  const marker = markerFor(eol);
   assert.equal(html.split(marker).length, 2, "Fixture marker missing or duplicated");
-  fs.writeFileSync(file, html.replace(marker,
-    '      // Keep the legacy key until the next boot reads the new save back.\n' +
-    '      localStorage.removeItem(oldKey);\n' +
-    '      localStorage.setItem(newKey, \'{"version":2\');'));
+  fs.writeFileSync(file, html.replace(marker, [
+    '      // Keep the legacy key until the next boot reads the new save back.',
+    '      localStorage.removeItem(oldKey);',
+    '      localStorage.setItem(newKey, \'{"version":2\');'
+  ].join(eol)));
   const brokenJob = await build(broken, ["itch-io"], {mode:"off"});
   const rejected = checkRejected(brokenJob.jobId);
   console.log(rejected.name, rejected.code, rejected.selector, rejected.evidence);
 
+  const overwrite = path.join(home, "broken-overwrite");
+  fs.cpSync(fixture, overwrite, {recursive:true});
+  const corrupt = scenarios.find(s => s.name === "double-write-corrupt-new");
+  write(path.join(overwrite, "publish.config.json"),
+    { adapt:{ replay:corrupt.steps, seed:{ localStorage:corrupt.local } } });
+  const overwriteFile = path.join(overwrite, "index.html");
+  const overwriteHtml = fs.readFileSync(overwriteFile, "utf8");
+  const bootBranch = '      depth = legacy.depth; pearls = legacy.pearls; canMigrate = true;\n' +
+    '      label = "新存档损坏，已回退旧版";';
+  const bootEol = overwriteHtml.includes("\r\n") ? "\r\n" : "\n";
+  const bootMarker = bootBranch.replaceAll("\n", bootEol);
+  assert.equal(overwriteHtml.split(bootMarker).length, 2, "Fixture boot branch missing or duplicated");
+  fs.writeFileSync(overwriteFile, overwriteHtml.replace(bootMarker,
+    '      depth = legacy.depth; pearls = legacy.pearls; canMigrate = true;' + bootEol +
+    '      localStorage.setItem(newKey, JSON.stringify({ version:2, depth, pearls }));' + bootEol +
+    '      label = "新存档损坏，已回退旧版";'));
+  const overwriteJob = await build(overwrite, ["itch-io"], {mode:"off"});
+  const rejectedOverwrite = checkOverwriteRejected(overwriteJob.jobId);
+  console.log(rejectedOverwrite.name, rejectedOverwrite.code, rejectedOverwrite.selector,
+    rejectedOverwrite.evidence);
+
+  const rejectedRows = [rejected, rejectedOverwrite];
   const integrity = inventory(fixture).sha === fixtureHash && inventory(project).sha === copyHash;
   const summary = { integrity, total:platforms.length, passed:positive.rows.length,
-    scenarios:scenarioRows.length, rejected:1 };
+    scenarios:scenarioRows.length, rejected:rejectedRows.length };
   write(path.join(home, "report.json"), {
-    version:1, summary, fixtureHash, copyHash, steps:positiveSteps,
+    version:6, summary, fixtureHash, copyHash, steps:positiveSteps,
     seed:{ localStorage:positiveLocal }, expected:positiveExpected,
     baseline:relative(path.join(baselineDir, "replay.json")),
-    scenarios:scenarioRows, rejected, ...positive
+    scenarios:scenarioRows, rejected:rejectedRows, ...positive
   });
   console.log(summary);
   assert.ok(integrity, "Source or build input changed");
@@ -405,27 +626,37 @@ async function main() {
 
 async function recheck() {
   const report = previous;
-  assert.equal(report.version, 1);
+  const frozen = { 1:4, 2:6, 3:8, 4:9 };
+  assert.ok([1, 2, 3, 4, 5, 6].includes(report.version), "Unsupported migration report version");
+  // Frozen reports keep the scenario set they were generated with.
+  const expectedScenarios = scenarios.slice(0, frozen[report.version] ?? scenarios.length);
+  const rejectedRows = Array.isArray(report.rejected) ? report.rejected : [report.rejected];
   assert.deepEqual(report.steps, positiveSteps);
   assert.deepEqual(report.seed, { localStorage:positiveLocal });
   assert.deepEqual(report.expected, positiveExpected);
   assert.deepEqual(report.summary, { integrity:true, total:platforms.length,
-    passed:platforms.length, scenarios:scenarios.length, rejected:1 });
+    passed:platforms.length, scenarios:expectedScenarios.length,
+    rejected:report.version <= 4 ? 1 : rejectedRows.length });
   assert.deepEqual(report.rows.map(r => r.platform), platforms);
   assert.ok(report.rows.every(r => r.passed === true));
   assert.equal(inventory(fixture).sha, report.fixtureHash, "Fixture changed");
   const project = path.join(home, "save-migration");
   assert.equal(inventory(project).sha, report.copyHash, "Build input changed");
 
-  assert.equal(report.scenarios.length, scenarios.length);
-  assert.equal(new Set(report.scenarios.map(row => row.jobId)).size, scenarios.length);
-  for (const [i, def] of scenarios.entries()) {
+  assert.equal(report.scenarios.length, expectedScenarios.length);
+  assert.equal(new Set(report.scenarios.map(row => row.jobId)).size, expectedScenarios.length);
+  for (const [i, def] of expectedScenarios.entries()) {
     const original = report.scenarios[i];
     const actual = checkScenario(def, { jobId:original.jobId });
+    if (report.version >= 6 && sdk[def.platform])
+      Object.assign(actual, await verifyScenario(def, { jobId:original.jobId }));
     assert.deepEqual(normalize(actual), normalize(original), `Scenario trace drift for ${def.name}`);
   }
-  const rejected = checkRejected(report.rejected.jobId);
-  assert.deepEqual(normalize(rejected), normalize(report.rejected), "Rejected trace drift");
+  for (const original of rejectedRows) {
+    const check = original.name === "overwrite-corrupt-new-at-boot" ? checkOverwriteRejected : checkRejected;
+    const actual = check(original.jobId);
+    assert.deepEqual(normalize(actual), normalize(original), `Rejected trace drift for ${original.name}`);
+  }
 
   const job = read(path.join(record("jobs", report.jobId), "job.json"));
   for (const key of ["jobId", "releaseId", "releaseDigest"]) assert.equal(job[key], report[key]);

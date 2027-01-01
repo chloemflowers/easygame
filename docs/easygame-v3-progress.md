@@ -2,7 +2,14 @@
 
 依据 [技术方案 §14](easygame-v3-technical-design.md)。工作目录为仓库根目录，构建前设置 `EASYGAME_ADAPT_HOME` 到仓库 `runs/adapt` 的绝对路径，避免系统盘空间不足。不要把构建缓存放在游戏目录内。
 
-## 2026-12-31 · 当前检查点：旧版存档迁移的读档验证
+## 2027-01-01 · 旧版迁移扩展到 SDK 离线目标分支
+
+- [灯塔拾贝迁移报告 v6](../runs/migration-mqI0Mr/report.json)：六端 24 步迁移全部通过；9 类独立场景覆盖版本不兼容、旧档损坏、双写中断、双档损坏、新档损坏且旧版不兼容、关页重开验证迁移，以及 YouTube / Telegram 目标端的损坏旧档与双写中断。两例 SDK 场景除审计构建期正常 SDK 与 `sdk-offline` 离线回放外，还对冻结版本重新执行 `verifyRelease`，核对 `release.verification.seed`、复验证据和离线恢复分支。两例破坏原档的负例（先删旧键再写坏新档、启动时覆盖损坏新档）均被 `REPLAY_ASSERTION_FAILED` 拦截。
+- 报告 v6 兼容旧 v1–v5 冻结报告复核；`node scripts/check-save-migration.mjs --verify runs/migration-mqI0Mr` 复核 6 端 + 9 场景 + 2 负例及两份 SDK 冻结复验通过，v5 报告 `runs/migration-pvrU8a` 仍可复核。本轮同时加固 `adapt.seed` 对 `__proto__` 名称嵌套值的跨边界读写、原子记录与补丁提交/交付记录的 Windows 瞬时重命名重试、AI 摘录只发送可执行内联脚本、模块顶层 `await` 的就绪事件定位；入口脚本、资源引用与 `<title>/<canvas>` 检测统一忽略 HTML 注释、模板内容和不可执行脚本，并支持无引号属性、百分号编码与 CSS 注释。
+- `node --test --test-concurrency=2 tests/*.test.mjs`（强制浏览器）142 通过、1 项既有跳过；测试夹具在 `.gitattributes` 固定 LF，避免 Windows `core.autocrlf` 导致跨系统夹具哈希漂移。仍为本地浏览器测试，SDK 为模拟注入与离线分支，未连接真实账号或云端存档；该夹具不计入原 100×6 分母。
+- 下一轮重点：继续扩展复杂异步故障的确定性定位与真实本机模型复验，并在本机模型服务可用时复跑相关修复样本。工作区含大量既有未提交文件，勿清理或重置。
+
+## 2026-12-31 · 旧版存档迁移的读档验证
 
 - 回放配置新增 `adapt.seed`，在首次启动前向同源写入旧版 localStorage / IndexedDB；`replay.json` 记录 `seed`、每次加载的 `loads[].storage` 与最终 `trace.storage`，并随 `release.verification.seed` 冻结，`verify` 复现相同初始存档。
 - [灯塔拾贝六端迁移](../runs/migration-N1MIiT/report.json)：六端各 24 步、4 次刷新，从 `lighthouse.save.v1` 迁移到 v2；点击迁移只写新档，下一次启动读回有效新档后才删除旧键并显示“迁移已验证”。`node scripts/check-save-migration.mjs --verify runs/migration-N1MIiT` 复核 6/6 与冻结证据一致。

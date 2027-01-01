@@ -2,14 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { createHash, randomUUID } from "node:crypto";
+import { executableScript, htmlScripts, htmlTitle, maskInertHtml, scriptSrc } from "./html-scripts.mjs";
 
 export const digest = data => createHash("sha256").update(Buffer.isBuffer(data) ? data : JSON.stringify(data)).digest("hex");
 export const read = file => JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+// Windows viewers and antivirus scanners can briefly lock a freshly written
+// file or directory. Retry only transient rename errors a bounded number of times.
+export function move(from, to) {
+  const transient = new Set(["EPERM", "EBUSY", "EACCES"]);
+  for (let attempt = 0; ; attempt++) {
+    try { fs.renameSync(from, to); return; }
+    catch (err) {
+      if (!transient.has(err.code) || attempt >= 4) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25 * 2 ** attempt);
+    }
+  }
+}
 export function write(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${randomUUID()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, file);
+  move(tmp, file);
 }
 export function fail(code, message) { throw Object.assign(new Error(message), { code }); }
 export function inside(root, name) {
@@ -66,14 +79,17 @@ export function source(project) {
   const tree = inventory(web, new Set(config.exclude || []));
   if (!tree.files.some(([f]) => f === "index.html")) fail("NEEDS_BUILD", "找不到可发布的 index.html");
   const html = fs.readFileSync(path.join(web, "index.html"), "utf8");
+  const markup = maskInertHtml(html);
   const hook=/dispatchEvent\s*\(\s*new (?:Custom)?Event\s*\(\s*["']easygame:ready["']/;
-  const ready=hook.test(html)||tree.files.some(([file,size])=>/\.m?js$/i.test(file)&&size<2*1024**2&&
+  const inlineReady=htmlScripts(html).some(({attrs,code})=>scriptSrc(attrs)===undefined &&
+    executableScript(attrs) && hook.test(code));
+  const ready=inlineReady||tree.files.some(([file,size])=>/\.m?js$/i.test(file)&&size<2*1024**2&&
     hook.test(fs.readFileSync(path.join(web,file),"utf8")));
   const profile = {
     schemaVersion: 1, sourceTreeSha256: tree.sha, kind: "h5-web", entry: "index.html",
     webRoot: path.relative(root, web) || ".", size: tree.size, files: tree.files.length,
-    renderers: [/<canvas\b/i.test(html) ? "canvas" : "dom"],
-    title: config.title || html.match(/<title>([^<]*)<\/title>/i)?.[1] || path.basename(root),
+    renderers: [/<canvas\b/i.test(markup) ? "canvas" : "dom"],
+    title: config.title || htmlTitle(html) || path.basename(root),
     ready
   };
   return { root, web, config, profile, tree, projectId: digest(root) };
@@ -88,7 +104,7 @@ export function snapshot(src) {
       fs.copyFileSync(path.join(src.web, name), file);
     }
     if (inventory(stage).sha !== src.tree.sha || source(src.root).tree.sha !== src.tree.sha) fail("SOURCE_CHANGED", "源码已变化，请重新构建");
-    try { fs.renameSync(stage, dest); } catch (err) { if (!fs.existsSync(dest)) throw err; }
+    try { move(stage, dest); } catch (err) { if (!fs.existsSync(dest)) throw err; }
   }
   if (inventory(dest).sha !== src.tree.sha) fail("SNAPSHOT_CHANGED", "快照摘要不匹配");
   return dest;

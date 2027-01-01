@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createZipFromDir } from "../publish.mjs";
 import { plan, transform } from "./plan.mjs";
 import { progress, createJob, jobStatus } from "./jobs.mjs";
-import { snapshot, record, read, write, inventory, digest, fail } from "./snapshot.mjs";
+import { snapshot, record, read, write, inventory, digest, fail, move } from "./snapshot.mjs";
 import { checkAssets, unpackCandidate, openBrowser, replay } from "./validate.mjs";
 import { attemptTarget } from "./repair.mjs";
 import { engineHint, policy, sourceScope } from "./model.mjs";
@@ -135,7 +135,7 @@ export async function runJob(id,settings={}) {
         fs.writeFileSync(path.join(sealed,"UPLOAD_CHECKLIST.md"),`# ${t.name}\n\n${t.guide}\n\n${t.portalUrl}\n\n${t.reason || "已通过本地交互验证"}\n`);
         write(path.join(sealed,"manifest.json"),{...t,phase:"finished",sourceTreeSha256:src.tree.sha});
         fs.mkdirSync(releaseDir,{recursive:true});
-        fs.renameSync(sealed,path.join(releaseDir,platform));
+        move(sealed,path.join(releaseDir,platform));
       } catch(err) {
         t.outcome=err.code==="CANCELLED"?"cancelled":t.blockers.length?"blocked":"failed";
         if (err.location) t.location=err.location;

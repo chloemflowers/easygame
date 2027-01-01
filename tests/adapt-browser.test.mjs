@@ -322,7 +322,8 @@ browserTest("seed rejects invalid storage payloads and requires replay steps", a
     [{ localStorage:{} }, "localStorage"],
     [{ localStorage:{ key:1 } }, "localStorage"],
     [{ indexedDB:{ "db":{ version:0, stores:{ bag:[] } } } }, "version"],
-    [{ indexedDB:{ "db":{ version:1, stores:{ bag:[{ key:true, value:1 }] } } } }, "key"]
+    [{ indexedDB:{ "db":{ version:1, stores:{ bag:[{ key:true, value:1 }] } } } }, "key"],
+    [{ indexedDB:{ "db":{ version:1, stores:{ bag:[{ key:"pearls", value:1 }, { key:"pearls", value:2 }] } } } }, "重复 key"]
   ]) {
     const trace = await failure(paths, "INVALID_REPLAY", { adapt:{ seed, replay:[step] } });
     assert.equal(trace.error.location.path, "adapt.seed");
@@ -332,6 +333,63 @@ browserTest("seed rejects invalid storage payloads and requires replay steps", a
   }
   const orphan = await failure(paths, "INVALID_REPLAY", { adapt:{ seed:{ localStorage:{ a:"x" } } } });
   assert.match(orphan.error.message, /一起使用/);
+});
+
+browserTest("seed keeps prototype-like database and store names as own entries", async t => {
+  const { project, evidence } = setup(t);
+  fs.writeFileSync(path.join(project, "index.html"), `<!doctype html><output id="out"></output><button>go</button><script>
+    const out = document.querySelector("#out");
+    document.querySelector("button").onclick = () => { out.textContent = "done"; };
+    const open = indexedDB.open("__proto__", 2);
+    open.onupgradeneeded = () => open.result.createObjectStore("__proto__");
+    open.onsuccess = () => {
+      const get = open.result.transaction("__proto__").objectStore("__proto__").get("x");
+      get.onsuccess = () => {
+        out.textContent = String(get.result);
+        document.dispatchEvent(new Event("easygame:ready"));
+      };
+    };
+  </script>`);
+  const seed = { indexedDB:{ ["__proto__"]:{ version:2, stores:{ ["__proto__"]:[{ key:"x", value:7 }] } } } };
+  const steps = [{ expect:"#out", text:"7" }, { click:"button", expect:"#out", text:"done", requireChange:true }];
+  const result = await replay(browser, project, { adapt:{ seed, replay:steps } }, evidence, "itch-io");
+  assert.equal(result.status, "passed");
+  const trace = read(path.join(evidence, "replay.json"));
+  assert.deepEqual(trace.storage.indexedDB, { ["__proto__"]:{ ["__proto__"]:[{ key:"x", value:7 }] } });
+});
+
+browserTest("seed preserves nested prototype-like keys inside IndexedDB record values", async t => {
+  const { project, evidence } = setup(t);
+  fs.writeFileSync(path.join(project, "index.html"), `<!doctype html><output id="out"></output><button>go</button><script>
+    const out = document.querySelector("#out");
+    document.querySelector("button").onclick = () => { out.textContent = "done"; };
+    const open = indexedDB.open("legacy-db", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("bag");
+    open.onsuccess = () => {
+      const get = open.result.transaction("bag").objectStore("bag").get("save");
+      get.onsuccess = () => {
+        const value = get.result;
+        out.textContent = [
+          Object.hasOwn(value, "__proto__"),
+          value["__proto__"].mode,
+          Object.hasOwn(value.nested[0], "__proto__"),
+          value.nested[0]["__proto__"]
+        ].join(":");
+        document.dispatchEvent(new Event("easygame:ready"));
+      };
+    };
+  </script>`);
+  const value = JSON.parse('{"version":1,"__proto__":{"mode":"legacy"},"nested":[{"__proto__":"kept","ok":true}]}');
+  const seed = { indexedDB:{ "legacy-db":{ version:1, stores:{ bag:[{ key:"save", value }] } } } };
+  const steps = [
+    { expect:"#out", text:"true:legacy:true:kept" },
+    { click:"button", expect:"#out", text:"done", requireChange:true }
+  ];
+  const result = await replay(browser, project, { adapt:{ seed, replay:steps } }, evidence, "itch-io");
+  assert.equal(result.status, "passed");
+  const trace = read(path.join(evidence, "replay.json"));
+  assert.deepEqual(trace.seed, seed);
+  assert.deepEqual(trace.storage.indexedDB["legacy-db"].bag, [{ key:"save", value }]);
 });
 
 browserTest("reopen drops the tab session, keeps durable saves and accepts input in the new iframe",async t=>{

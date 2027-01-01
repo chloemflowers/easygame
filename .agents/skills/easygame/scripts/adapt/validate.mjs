@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { fail, inside, inventory } from "./snapshot.mjs";
+import { executableScript, htmlScripts, maskInertHtml, scriptSrc } from "./html-scripts.mjs";
 import { crazyMock, crazySdk, checkCrazy } from "./crazygames.mjs";
 
 function diagnostic(code, message, location) {
@@ -36,16 +37,27 @@ export function checkAssets(root) {
   for (const [name] of files) {
     if (!/\.(?:html?|css|m?js)$/i.test(name)) continue;
     const text = fs.readFileSync(path.join(root, name), "utf8");
-    const patterns = [];
-    if (/\.html?$/i.test(name)) patterns.push(/<(?:script|img|link|source|audio|video)\b[^>]*?\s(?:src|href|poster)\s*=\s*["']([^"']+)["']/gi);
-    if (!/\.m?js$/i.test(name)) patterns.push(/(?:url\(\s*|@import\s+)["']?([^'")\s]+)["']?/gi);
     // Preserve source offsets for diagnostics, including inline scripts.
-    const markup = text.replace(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi,
-      (_, tag, body) => tag + " ".repeat(body.length) + "</script>");
-    const matches = patterns.flatMap(re => [...markup.matchAll(re)]);
-    if (!/\.css$/i.test(name)) matches.push(...text.matchAll(/\b(?:from\s+|import\s*\(?\s*|new URL\(\s*)['"](\.{1,2}\/[^'"]+)['"](?!\s*\+)/g));
+    const markup = maskInertHtml(text);
+    const css = (name.endsWith(".css") ? text : markup)
+      .replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\r\n]/g, " "));
+    const matches = [];
+    if (/\.html?$/i.test(name))
+      matches.push(...markup.matchAll(/<(?:script|img|link|source|audio|video)\b[^>]*?\s(?:src|href|poster)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi));
+    if (!/\.m?js$/i.test(name))
+      matches.push(...css.matchAll(/(?:url\(\s*|@import\s+)["']?([^'")\s]+)["']?/gi));
+    if (!/\.css$/i.test(name)) {
+      const jsImport=/\b(?:from\s+|import\s*\(?\s*|new URL\(\s*)['"](\.{1,2}\/[^'"]+)['"](?!\s*\+)/g;
+      if (/\.html?$/i.test(name))
+        for (const { attrs, code, tagEnd } of htmlScripts(text)) {
+          if (scriptSrc(attrs) !== undefined || !executableScript(attrs)) continue;
+          for (const match of code.matchAll(jsImport))
+            matches.push({ index: tagEnd + 1 + match.index, 0: match[0], 1: match[1] });
+        }
+      else matches.push(...text.matchAll(jsImport));
+    }
     for (const match of matches) {
-      const ref = match[1];
+      const ref = match[1] ?? match[2] ?? match[3];
       if (/^(?:data:|blob:|#)/i.test(ref)) continue;
       if (/^(?:https?:)?\/\//i.test(ref)) { external.add(ref); continue; }
       let decoded;
@@ -147,6 +159,16 @@ function validateSteps(steps, crazy) {
 
 // Seeds model a returning player with durable data from an older version.
 // Only plain key/value pairs and out-of-line IndexedDB records are allowed.
+function hasProtoKey(value, seen = new Set()) {
+  if (value === null || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  if (Object.hasOwn(value, "__proto__")) return true;
+  if (Array.isArray(value)) return value.some(item => hasProtoKey(item, seen));
+  if (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+    return Object.values(value).some(item => hasProtoKey(item, seen));
+  return false;
+}
+
 function validateSeed(seed) {
   const invalid = msg => {
     throw diagnostic("INVALID_REPLAY", msg, { file:"publish.config.json", path:"adapt.seed" });
@@ -173,7 +195,7 @@ function validateSeed(seed) {
     const names = Object.entries(seed.indexedDB);
     if (!names.length) invalid("seed.indexedDB 不能为空");
     if (names.length > 16) invalid("seed.indexedDB 最多 16 个数据库");
-    out.indexedDB = {};
+    const databases = [];
     let records = 0;
     for (const [name, def] of names) {
       if (!name || name.length > 128 || !plain(def)) invalid("seed.indexedDB 数据库名或定义无效");
@@ -181,20 +203,26 @@ function validateSeed(seed) {
         invalid("seed.indexedDB.version 应为 1–100 的整数");
       }
       if (!plain(def.stores) || !Object.keys(def.stores).length) invalid("seed.indexedDB.stores 不能为空");
-      const stores = {};
+      const stores = [];
       for (const [store, rows] of Object.entries(def.stores)) {
         if (!store || store.length > 128 || !Array.isArray(rows)) invalid("seed.indexedDB 仓库定义无效");
-        stores[store] = rows.map(row => {
+        const keys = new Set();
+        const entries = rows.map(row => {
           const validKey = (typeof row?.key === "string" && row.key) ||
             (typeof row?.key === "number" && Number.isFinite(row.key));
           if (!plain(row) || !validKey) invalid("seed.indexedDB 记录需要字符串或数字 key");
+          const tag = `${typeof row.key}:${row.key}`;
+          if (keys.has(tag)) invalid("seed.indexedDB 同一仓库不能包含重复 key");
+          keys.add(tag);
           return { key: row.key, value: row.value === undefined ? null : row.value };
         });
         records += rows.length;
+        stores.push([store, entries]);
       }
-      if (records > 512) invalid("seed.indexedDB 最多 512 条记录");
-      out.indexedDB[name] = { version: def.version, stores };
+      databases.push([name, { version: def.version, stores: Object.fromEntries(stores) }]);
     }
+    if (records > 512) invalid("seed.indexedDB 最多 512 条记录");
+    out.indexedDB = Object.fromEntries(databases);
   }
   if (!out.localStorage && !out.indexedDB) invalid("seed 至少需要 localStorage 或 indexedDB");
   return out;
@@ -202,24 +230,34 @@ function validateSeed(seed) {
 
 async function seedStorage(page, seed, url) {
   await page.goto(url, { timeout:15000 });
-  const error = await page.evaluate(async seed => {
+  // Entry arrays survive host serialization even for names such as "__proto__".
+  const payload = {
+    localStorage: Object.entries(seed.localStorage || {}),
+    indexedDB: Object.entries(seed.indexedDB || {}).map(([name, def]) =>
+      [name, def.version, Object.entries(def.stores).map(([store, rows]) =>
+        [store, rows.map(row => {
+          const encoded = hasProtoKey(row.value);
+          return { key: row.key, encoded, value: encoded ? JSON.stringify(row.value) : row.value };
+        })])])
+  };
+  const error = await page.evaluate(async payload => {
     try {
-      for (const [key, value] of Object.entries(seed.localStorage || {})) localStorage.setItem(key, value);
-      for (const [name, def] of Object.entries(seed.indexedDB || {})) {
+      for (const [key, value] of payload.localStorage) localStorage.setItem(key, value);
+      for (const [name, version, stores] of payload.indexedDB) {
         await new Promise((resolve, reject) => {
-          const open = indexedDB.open(name, def.version);
+          const open = indexedDB.open(name, version);
           open.onupgradeneeded = () => {
-            for (const store of Object.keys(def.stores))
+            for (const [store] of stores)
               if (!open.result.objectStoreNames.contains(store)) open.result.createObjectStore(store);
           };
           open.onerror = () => reject(open.error);
           open.onsuccess = () => {
             const db = open.result;
             try {
-              const stores = Object.keys(def.stores);
-              const tx = db.transaction(stores, "readwrite");
-              for (const store of stores)
-                for (const { key, value } of def.stores[store]) tx.objectStore(store).put(value, key);
+              const tx = db.transaction(stores.map(([store]) => store), "readwrite");
+              for (const [store, rows] of stores)
+                for (const row of rows) tx.objectStore(store).put(
+                  row.encoded ? JSON.parse(row.value) : row.value, row.key);
               tx.onabort = () => { const err = tx.error; db.close(); reject(err); };
               tx.oncomplete = () => { db.close(); resolve(); };
             } catch (err) { db.close(); reject(err); }
@@ -228,16 +266,37 @@ async function seedStorage(page, seed, url) {
       }
       return null;
     } catch (err) { return err && (err.message || String(err)); }
-  }, seed);
+  }, payload);
   if (error) throw diagnostic("INVALID_REPLAY", `初始化存档失败：${error}`, { file:"publish.config.json", path:"adapt.seed" });
 }
 
 async function readStorage(surface) {
-  return surface.evaluate(async () => {
-    const dump = storage => Object.fromEntries(
-      Array.from({ length: storage.length }, (_, i) => storage.key(i)).sort()
-        .map(key => [key, storage.getItem(key)]));
-    const result = { localStorage: dump(localStorage), sessionStorage: dump(sessionStorage), indexedDB: {} };
+  // Return entry arrays from the page; host serialization drops names such as "__proto__".
+  const raw = await surface.evaluate(async () => {
+    const needsJson = value => {
+      const stack = [value], seen = new Set();
+      while (stack.length) {
+        const item = stack.pop();
+        if (item === null || typeof item !== "object" || seen.has(item)) continue;
+        seen.add(item);
+        if (Object.hasOwn(item, "__proto__")) return true;
+        if (Array.isArray(item)) stack.push(...item);
+        else if (Object.getPrototypeOf(item) === Object.prototype || Object.getPrototypeOf(item) === null)
+          for (const key of Object.keys(item)) stack.push(item[key]);
+      }
+      return false;
+    };
+    const encodeRow = row => {
+      if (!needsJson(row.value)) return [row.key, "raw", row.value];
+      try {
+        const json = JSON.stringify(row.value);
+        if (json !== undefined) return [row.key, "json", json];
+      } catch { /* Non-JSON values stay raw. */ }
+      return [row.key, "raw", row.value];
+    };
+    const dump = storage => Array.from({ length: storage.length }, (_, i) => storage.key(i)).sort()
+      .map(key => [key, storage.getItem(key)]);
+    const result = { localStorage: dump(localStorage), sessionStorage: dump(sessionStorage), indexedDB: [] };
     const listed = typeof indexedDB.databases === "function" ? await indexedDB.databases() : [];
     for (const { name, version } of listed.filter(db => db.name).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
       const db = await new Promise((resolve, reject) => {
@@ -245,25 +304,35 @@ async function readStorage(surface) {
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
-      const stores = {};
+      const stores = [];
       for (const store of [...db.objectStoreNames].sort()) {
-        stores[store] = await new Promise((resolve, reject) => {
+        const rows = await new Promise((resolve, reject) => {
           const rows = [];
           const cursor = db.transaction(store, "readonly").objectStore(store).openCursor();
           cursor.onsuccess = () => {
             const current = cursor.result;
             if (!current) return resolve(rows);
-            rows.push({ key: current.key, value: current.value });
+            rows.push(encodeRow(current));
             current.continue();
           };
           cursor.onerror = () => reject(cursor.error);
         });
+        stores.push([store, rows]);
       }
       db.close();
-      result.indexedDB[name] = stores;
+      result.indexedDB.push([name, stores]);
     }
     return result;
   });
+  const decodeRows = rows => rows.map(([key, type, value]) => ({
+    key, value: type === "json" ? JSON.parse(value) : value
+  }));
+  return {
+    localStorage: Object.fromEntries(raw.localStorage),
+    sessionStorage: Object.fromEntries(raw.sessionStorage),
+    indexedDB: Object.fromEntries(raw.indexedDB.map(([name, stores]) =>
+      [name, Object.fromEntries(stores.map(([store, rows]) => [store, decodeRows(rows)]))]))
+  };
 }
 
 // Chromium receives real touch input in top-level CSS pixels. A Playwright

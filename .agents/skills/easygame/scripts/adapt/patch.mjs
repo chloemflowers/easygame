@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { Script } from "node:vm";
 import { spawnSync } from "node:child_process";
-import { digest, fail, inside } from "./snapshot.mjs";
+import { digest, fail, inside, move } from "./snapshot.mjs";
 
 // Resolve tooling relative to EasyGame, never from the candidate.
 let acorn;
@@ -409,14 +409,14 @@ function commit(root, batch) {
     for (const item of batch) item.tmp = stage(item, item.result);
     for (const item of batch) {
       if (readSource(root, item.name).sha !== item.sha) fail("PATCH_STALE", "写入前文件已变化");
-      fs.renameSync(item.tmp, item.file);
+      move(item.tmp, item.file);
       written.push(item);
       staged.delete(item.tmp);
     }
   } catch (err) {
     for (const item of written.reverse()) {
       const tmp = stage(item, item.source);
-      fs.renameSync(tmp, item.file);
+      move(tmp, item.file);
       staged.delete(tmp);
     }
     throw err;
