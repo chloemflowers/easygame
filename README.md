@@ -59,7 +59,7 @@ curl -fsSL https://raw.githubusercontent.com/chloemflowers/easygame/main/install
 - **抖音小站 / 抖音兴趣卡 / 小红书小工具 / B 站 Toy / TapTap**：点卡片上的 **「📱 扫码/授权登录」**，扫码亮绿灯就能一键直发；
 - **Roblox / itch.io / Meta**：点 **「🔑 填 Key / 密钥」** 可视化填进去就行，不用敲环境变量；
 - **YouTube / CrazyGames / 微信小游戏 / 233 乐园等网页平台**：自动打好标准合规 ZIP，点 **「打开官方后台」** 直接上传；
-- 勾好想发的平台（或点 **「☑ 一键全选 (18)」**），先点蓝色 **「🚀 一键打包 + 上传预览」** 看效果，没问题再点绿色 **「✅ 确认并正式上架提交」**！
+- 勾好想发的平台（或点 **「☑ 一键全选 (19)」**），先点蓝色 **「🚀 一键打包 + 上传预览」** 看效果，没问题再点绿色 **「✅ 确认并正式上架提交」**！
 
 ![第 3 步：选平台、扫码/填 Key 登录、一键点击发布](./docs/assets/studio-3-publish.png)
 
@@ -94,7 +94,7 @@ Agent 会自动完成：
 
 ---
 
-## 支持的 18 个平台
+## 支持的 19 个平台
 
 | 档位 | 平台 | 自动化能力 |
 | :--- | :--- | :--- |
@@ -104,7 +104,7 @@ Agent 会自动完成：
 
 233 乐园（`233-leyuan`）会生成 H5 ZIP 和发布核对清单。按清单将包体交给官方 233 CLI，完成兼容性复核、作品保存和按需提审。
 
-内置 9 组一键预设（`--preset`）：`all`（全部 18 个）、`opengame-combo`（OpenGame 黄金 6 平台）、`cli-auto`（9 个官方直发）、`cn-h5`（国内 H5 8 个）、`global`（海外出海 8 个）、`indie-web`（独立 Web 出海 5 个）、`traffic-viral`（强裂变流量）、`monetize-ads`（广告变现）、`story-narrative`（剧情互动）。
+内置 9 组一键预设（`--preset`）：`all`（全部 19 个）、`opengame-combo`（OpenGame 黄金 6 平台）、`cli-auto`（9 个官方直发）、`cn-h5`（国内 H5 8 个）、`global`（海外出海 8 个）、`indie-web`（独立 Web 出海 5 个）、`traffic-viral`（强裂变流量）、`monetize-ads`（广告变现）、`story-narrative`（剧情互动）。
 
 ---
 
@@ -135,7 +135,7 @@ Agent 会自动完成：
 # 启动本地可视化工作台（逛 400+ OpenGame 模板、零模型改皮/可选 AI 二创、全选一键上架）
 node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
 
-# 查看全部 18 个平台与 9 组预设
+# 查看全部 19 个平台与 9 组预设
 node ~/.agents/skills/easygame/scripts/publish.mjs list
 
 # 检查本机官方 CLI、环境变量以及真实账号登录态（加 --auth）

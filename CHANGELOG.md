@@ -1,5 +1,11 @@
 # 更新日志与更名记录 (Changelog & Migration History)
 
+## Unreleased
+
+### Added
+- NorGamer 作为第 19 个发布平台：可将 H5 游戏推到用户自己的 GitHub Pages，再调用 `https://norgamer.com/api/submit` 进入审核队列；正式送审仍需 `--confirm-submit`。
+
+
 > **重要说明**：本项目自 **v2.2.0** 起正式更名为 **`easygame`**（仓库地址：`https://github.com/chloemflowers/easygame`，在线站：`https://chloemflowers.github.io/easygame/`）。
 > **`easygame` 为当前唯一持续维护的最新版本**；原项目名 `ai-minigame-publisher`（v1.0.0 ～ v2.1.0）的所有历史 Release、提交记录均完整保留。
 >

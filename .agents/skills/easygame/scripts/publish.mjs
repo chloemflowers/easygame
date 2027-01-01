@@ -2359,6 +2359,144 @@ document.querySelectorAll('[data-copy]').forEach(btn => {
 // Per-Platform Execution
 // ============================================================================
 
+
+export function resolveNorgamerPlayUrl(platCfg = {}, pagesInfo = null) {
+  const direct = String(platCfg.playUrl || platCfg.play_url || "").trim();
+  if (direct) return direct;
+  if (pagesInfo?.playUrl) return pagesInfo.playUrl;
+  return "";
+}
+
+export function buildNorgamerSubmitPayload(config = {}, platCfg = {}, playUrl) {
+  const name = String(config.title || "").trim();
+  const description = String(config.summary || "").trim();
+  const author = String(platCfg.author || config.author || "").trim();
+  const aiTool = String(platCfg.aiTool || platCfg.ai_tool || "Other").trim() || "Other";
+  const sourceUrl = String(platCfg.sourceUrl || platCfg.source_url || "").trim();
+  const tags = Array.isArray(platCfg.tags)
+    ? platCfg.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 5)
+    : String(platCfg.tags || "")
+        .split(/[,，]/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+  return {
+    play_url: playUrl,
+    name,
+    description,
+    author,
+    ai_tool: aiTool.slice(0, 40),
+    source_url: sourceUrl,
+    tags,
+    website: ""
+  };
+}
+
+export function githubPagesUrl(repo, pagesPath = "/") {
+  const [owner, name] = String(repo || "").split("/");
+  if (!owner || !name) return "";
+  const base = "https://" + owner + ".github.io/" + name;
+  const cleaned = String(pagesPath || "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  return cleaned ? base + "/" + cleaned + "/" : base + "/";
+}
+
+function copyDirRecursive(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === "." || entry.name === ".." || entry.name === ".git") continue;
+    const from = path.join(src, entry.name);
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDirRecursive(from, to);
+    else fs.copyFileSync(from, to);
+  }
+}
+
+export function stageNorgamerSite(sourceRoot, siteDir, { extraExcludes = new Set(), skipAbsDir = null } = {}) {
+  fs.mkdirSync(siteDir, { recursive: true });
+  const files = collectFiles(sourceRoot, { extraExcludes, skipAbsDir });
+  for (const file of files) {
+    const rel = file.relPath;
+    const from = file.absPath;
+    const to = path.join(siteDir, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+  return { fileCount: files.length, siteDir };
+}
+
+export function deployNorgamerGitHubPages({
+  siteDir,
+  repo,
+  token,
+  branch = "gh-pages",
+  pagesPath = "/",
+  commitMessage = "Publish game to GitHub Pages for NorGamer"
+}) {
+  if (!repo || !/^[^/\s]+\/[^/\s]+$/.test(repo)) {
+    const err = new Error("platforms.norgamer.githubRepo must look like owner/repo");
+    err.code = "BAD_CONFIG";
+    throw err;
+  }
+  if (!token) {
+    const err = new Error("Missing GitHub token. Set GITHUB_TOKEN or GH_TOKEN for Pages deploy.");
+    err.code = "NEEDS_AUTH";
+    throw err;
+  }
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "norgamer-pages-"));
+  try {
+    const rel = String(pagesPath || "/").replace(/^\/+/, "").replace(/\/+$/, "");
+    const targetRoot = rel ? path.join(work, rel) : work;
+    copyDirRecursive(siteDir, targetRoot);
+    const git = (args, opts = {}) => runCommandSafe("git", args, { cwd: work, timeoutMs: opts.timeoutMs || 120000 });
+    let res = git(["init"]);
+    if (res.exitCode !== 0) throw Object.assign(new Error(res.stderr || res.stdout || "git init failed"), { code: "GIT_FAILED", detail: res });
+    git(["config", "user.email", "easygame-norgamer@users.noreply.github.com"]);
+    git(["config", "user.name", "EasyGame NorGamer Publisher"]);
+    git(["checkout", "-B", branch]);
+    git(["add", "-A"]);
+    const commit = git(["commit", "-m", commitMessage]);
+    if (commit.exitCode !== 0 && !/nothing to commit/i.test(String(commit.stdout || "") + "\n" + String(commit.stderr || ""))) {
+      throw Object.assign(new Error(commit.stderr || commit.stdout || "git commit failed"), { code: "GIT_FAILED", detail: commit });
+    }
+    const remote = "https://x-access-token:" + token + "@github.com/" + repo + ".git";
+    git(["remote", "remove", "origin"]);
+    const addRemote = git(["remote", "add", "origin", remote]);
+    if (addRemote.exitCode !== 0) {
+      throw Object.assign(new Error(addRemote.stderr || addRemote.stdout || "git remote add failed"), { code: "GIT_FAILED", detail: addRemote });
+    }
+    const push = git(["push", "-f", "origin", "HEAD:" + branch], { timeoutMs: 300000 });
+    const scrub = (s) => String(s || "").split(token).join("[REDACTED]");
+    if (push.exitCode !== 0) {
+      throw Object.assign(new Error(scrub(push.stderr || push.stdout || "git push failed")), {
+        code: /auth|403|401|Permission/i.test(String(push.stdout || "") + "\n" + String(push.stderr || "")) ? "NEEDS_AUTH" : "GIT_FAILED",
+        detail: { exitCode: push.exitCode, stdout: scrub(push.stdout), stderr: scrub(push.stderr) }
+      });
+    }
+    return {
+      repo,
+      branch,
+      pagesPath: rel ? "/" + rel + "/" : "/",
+      playUrl: githubPagesUrl(repo, pagesPath),
+      pushed: true
+    };
+  } finally {
+    try { fs.rmSync(work, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+export async function submitToNorgamerApi(payload, { apiBase = "https://norgamer.com", fetchImpl = globalThis.fetch } = {}) {
+  const base = String(apiBase || "https://norgamer.com").replace(/\/+$/, "");
+  const res = await fetchImpl(base + "/api/submit", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(payload)
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  return { ok: Boolean(res.ok && data && data.ok && data.submission_id), status: res.status, data };
+}
+
+
 async function executeForPlatform(platform, { inspection, config, outRoot, mode, execute, confirmSubmit, canvasRelease, preparedArtifact, recheck, previewConfirmedFlag = false }) {
   const platOutDir = path.join(outRoot, platform.id);
   const platCfg = (config.platforms && config.platforms[platform.id]) || {};
@@ -3059,6 +3197,172 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
     };
   }
 
+
+  // Tier A: NorGamer (GitHub Pages host + public submit API)
+  if (platform.id === "norgamer") {
+    const sourceRoot = inspection.webRoot || inspection.effectiveRoot;
+    const zipInfo = buildZip();
+    const siteDir = path.join(platOutDir, "site");
+    try { fs.rmSync(siteDir, { recursive: true, force: true }); } catch { /* ignore */ }
+    stageNorgamerSite(sourceRoot, siteDir, { extraExcludes, skipAbsDir: outRoot });
+    const guidePath = writeUploadChecklist(platform, platOutDir, inspection, config, zipInfo, warnings);
+    const manifestPath = path.join(platOutDir, "manifest.json");
+    const apiBase = String(platCfg.apiBase || process.env.NORGAMER_API_BASE || "https://norgamer.com").replace(/\/+$/, "");
+    const githubRepo = String(platCfg.githubRepo || platCfg.github_repo || "").trim();
+    const pagesBranch = String(platCfg.pagesBranch || platCfg.pages_branch || "gh-pages").trim() || "gh-pages";
+    const pagesPath = String(platCfg.pagesPath || platCfg.pages_path || "/").trim() || "/";
+    const token = String(process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "").trim();
+    let pagesInfo = null;
+    let playUrl = resolveNorgamerPlayUrl(platCfg, null);
+
+    const baseResult = {
+      platformId: platform.id,
+      name: platform.name,
+      tier: platform.tier,
+      portalUrl: platform.portalUrl,
+      artifact: zipInfo,
+      siteDir,
+      guidePath,
+      manifestPath,
+      warnings,
+      apiBase
+    };
+
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify(
+        {
+          platformId: platform.id,
+          title: config.title || inspection.inferredTitle || path.basename(inspection.projectDir),
+          summary: config.summary || inspection.inferredSummary || "",
+          version: config.version || "1.0.0",
+          playUrl: playUrl || null,
+          githubRepo: githubRepo || null,
+          pagesBranch,
+          pagesPath,
+          artifact: zipInfo,
+          guidePath,
+          apiBase,
+          warnings,
+          generatedAt: new Date().toISOString()
+        },
+        null,
+        2
+      ),
+      "utf8"
+    );
+
+    if (!execute) {
+      return {
+        ...baseResult,
+        status: "ready",
+        playUrl: playUrl || null,
+        nextAction: playUrl
+          ? ("将调用 " + apiBase + "/api/submit 提交 " + playUrl + "。确认后使用 --execute --confirm-submit。")
+          : githubRepo
+            ? ("将推送到 GitHub Pages（" + githubRepo + "#" + pagesBranch + "）并提交。确认后使用 --execute --confirm-submit；也可设置 platforms.norgamer.playUrl。")
+            : "请设置 platforms.norgamer.playUrl，或提供 githubRepo + GITHUB_TOKEN/GH_TOKEN 以部署 GitHub Pages。"
+      };
+    }
+
+    if (!playUrl) {
+      if (!githubRepo) {
+        return {
+          ...baseResult,
+          status: "needs_config",
+          reason: "缺少公开 https 游戏链接：请填写 platforms.norgamer.playUrl，或配置 githubRepo 以便推送到 GitHub Pages。",
+          nextAction: "在 publish.config.json 写入 playUrl 或 githubRepo 后重跑。"
+        };
+      }
+      if (!confirmSubmit) {
+        return {
+          ...baseResult,
+          status: "ready",
+          plannedPlayUrl: githubPagesUrl(githubRepo, pagesPath),
+          nextAction: "将 force-push 到 " + githubRepo + " 的 " + pagesBranch + " 并调用 NorGamer 提交接口。确认无误后追加 --confirm-submit。"
+        };
+      }
+      try {
+        pagesInfo = deployNorgamerGitHubPages({
+          siteDir,
+          repo: githubRepo,
+          token,
+          branch: pagesBranch,
+          pagesPath,
+          commitMessage: "Publish " + (config.title || path.basename(inspection.projectDir)) + " for NorGamer"
+        });
+        playUrl = pagesInfo.playUrl;
+      } catch (err) {
+        return {
+          ...baseResult,
+          status: err.code === "NEEDS_AUTH" ? "needs_auth" : "failed",
+          reason: err.message,
+          nextAction: err.code === "NEEDS_AUTH"
+            ? "设置 GITHUB_TOKEN 或 GH_TOKEN（需要推送权限）后重试。"
+            : "检查 githubRepo / Pages 分支设置后重试，或改为直接填写 platforms.norgamer.playUrl。"
+        };
+      }
+    } else if (!confirmSubmit) {
+      return {
+        ...baseResult,
+        status: "ready",
+        playUrl,
+        nextAction: "将提交 " + playUrl + " 到 NorGamer 审核队列。确认无误后追加 --confirm-submit。"
+      };
+    }
+
+    const payload = buildNorgamerSubmitPayload(config, platCfg, playUrl);
+    if (!payload.name || payload.name.length < 2) {
+      return { ...baseResult, status: "needs_config", playUrl, reason: "title 需为 2–80 个字符（对应 NorGamer name）。", nextAction: "在 publish.config.json 补全 title 后重跑。" };
+    }
+    if (!payload.description || payload.description.length < 10) {
+      return { ...baseResult, status: "needs_config", playUrl, reason: "summary 需为 10–300 个字符（对应 NorGamer description）。", nextAction: "在 publish.config.json 补全 summary 后重跑。" };
+    }
+
+    let submitRes;
+    try {
+      submitRes = await submitToNorgamerApi(payload, { apiBase });
+    } catch (err) {
+      return {
+        ...baseResult,
+        status: "failed",
+        playUrl,
+        pagesInfo,
+        reason: err.message || "NorGamer API 请求失败",
+        nextAction: "检查网络与 apiBase 后重试。"
+      };
+    }
+
+    fs.writeFileSync(
+      path.join(platOutDir, "norgamer-submit.json"),
+      JSON.stringify({ payload: { ...payload, website: undefined }, response: submitRes }, null, 2),
+      "utf8"
+    );
+
+    if (!submitRes.ok) {
+      return {
+        ...baseResult,
+        status: "failed",
+        playUrl,
+        pagesInfo,
+        submission: submitRes.data,
+        reason: (submitRes.data && submitRes.data.message) || ("NorGamer 提交失败 (HTTP " + submitRes.status + ")"),
+        nextAction: "按返回字段修正 play_url / name / description 后重试。"
+      };
+    }
+
+    return {
+      ...baseResult,
+      status: "submitted",
+      playUrl,
+      pagesInfo,
+      submissionId: submitRes.data.submission_id,
+      statusUrl: submitRes.data.status_url || (apiBase + "/api/submit/" + submitRes.data.submission_id),
+      nextAction: "已进入 NorGamer 审核队列：" + submitRes.data.submission_id
+    };
+  }
+
+
   // Tier B, Tier C, or Meta Horizon non-APK fallback
   if (platform.tier === "B" || platform.tier === "C" || (platform.id === "meta-horizon" && inspection.detectedKind !== "meta-apk")) {
     if (platform.id === "233-leyuan") {
@@ -3208,7 +3512,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
   const manifestPath = path.join(platOutDir, "manifest.json");
 
   let zipInfo = preparedArtifact || null;
-  if (!zipInfo && inspection.detectedKind === "h5-web" && (canvasTarget || mode === "pack" || platform.id === "taptap-maker" || platform.id === "taptap-play" || platform.id === "itch-io")) {
+  if (!zipInfo && inspection.detectedKind === "h5-web" && (canvasTarget || mode === "pack" || platform.id === "taptap-maker" || platform.id === "taptap-play" || platform.id === "itch-io" || platform.id === "norgamer")) {
     zipInfo = buildZip();
   }
 

@@ -8,7 +8,7 @@ import http from "node:http";
 import vm from "node:vm";
 import { inflateRawSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   extractZipSafe,
   inspectImageBasic,
@@ -206,11 +206,11 @@ test("one Studio gameplay edit reaches and runs in all four Canvas platform ZIPs
   assert.equal((await inspect()).canvasRules.roundSeconds, 15);
 });
 
-test("list --json returns all 18 platforms and 9 presets", () => {
+test("list --json returns all 19 platforms and 9 presets", () => {
   const res = runCli(["list", "--json"]);
   assert.equal(res.exitCode, 0);
   const data = JSON.parse(res.stdout);
-  assert.equal(data.platforms.length, 18);
+  assert.equal(data.platforms.length, 19);
   assert.equal(Object.keys(data.presets).length, 9);
   assert.ok(data.presets["opengame-combo"]);
   assert.ok(data.presets["indie-web"]);
@@ -589,11 +589,11 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
     assert.ok(uiHtml.includes("https://github.com/chloemflowers/easygame"));
     assert.ok(uiHtml.includes("copySharePromptBtn"));
 
-    // 2. State endpoint: 36 featured templates, 18 platforms, 9 presets, zero-LLM default
+    // 2. State endpoint: 36 featured templates, 19 platforms, 9 presets, zero-LLM default
     const st = await (await fetch(`${baseUrl}/api/state`)).json();
     assert.equal(st.ok, true);
     assert.equal(st.featured.templates.length, 36);
-    assert.equal(st.platforms.length, 18);
+    assert.equal(st.platforms.length, 19);
     assert.equal(Object.keys(st.presets).length, 9);
     assert.equal(st.llm.hasApiKey, false);
     assert.equal(st.projects.length, 1);
@@ -1370,4 +1370,91 @@ test("TapTap CLI integration: upload/create-version, precheck gate, and canonica
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+
+test("list --json includes NorGamer as the 19th platform", () => {
+  const res = runCli(["list", "--json"]);
+  assert.equal(res.exitCode, 0, res.stderr);
+  const data = JSON.parse(res.stdout);
+  assert.equal(data.platforms.length, 19);
+  const norgamer = data.platforms.find((p) => p.id === "norgamer");
+  assert.ok(norgamer, "norgamer platform missing");
+  assert.equal(norgamer.tier, "A");
+  assert.ok(data.presets.all.platforms.includes("norgamer"));
+});
+
+test("NorGamer helpers build Pages URL and submit payload", async () => {
+  const mod = await import(pathToFileURL(PUBLISH_MJS).href);
+  assert.equal(mod.githubPagesUrl("alice/my-game", "/"), "https://alice.github.io/my-game/");
+  assert.equal(mod.githubPagesUrl("alice/my-game", "games/demo"), "https://alice.github.io/my-game/games/demo/");
+  const payload = mod.buildNorgamerSubmitPayload(
+    { title: "Star Dash", summary: "A short one-button browser runner for everyone." },
+    { author: "Maynor", aiTool: "Cursor", tags: ["arcade", "html5"] },
+    "https://alice.github.io/my-game/"
+  );
+  assert.equal(payload.play_url, "https://alice.github.io/my-game/");
+  assert.equal(payload.name, "Star Dash");
+  assert.equal(payload.ai_tool, "Cursor");
+  assert.deepEqual(payload.tags, ["arcade", "html5"]);
+});
+
+test("NorGamer pack requires confirm-submit before calling submit API", async () => {
+  const project = makeTempDir("norgamer-demo-");
+  fs.writeFileSync(path.join(project, "index.html"), "<!doctype html><title>Nor Demo</title><body>ok</body>");
+  fs.writeFileSync(
+    path.join(project, "publish.config.json"),
+    JSON.stringify({
+      title: "Nor Demo",
+      summary: "A tiny demo used to verify NorGamer publishing confirmation.",
+      version: "1.0.0",
+      platforms: {
+        norgamer: {
+          playUrl: "https://example.com/nor-demo/",
+          author: "tester",
+          aiTool: "Cursor",
+          tags: ["demo"]
+        }
+      }
+    }, null, 2)
+  );
+
+  const ready = runCli(["run", project, "--platforms", "norgamer", "--json"]);
+  assert.equal(ready.exitCode, 0, ready.stderr + "\n" + ready.stdout);
+  const readyReport = JSON.parse(ready.stdout);
+  const readyItem = readyReport.results.find((r) => r.platformId === "norgamer");
+  assert.ok(readyItem, "missing norgamer result");
+  assert.equal(readyItem.status, "ready");
+  assert.match(String(readyItem.nextAction || ""), /confirm-submit|playUrl|GitHub Pages|api\/submit/i);
+
+  const gated = runCli(["run", project, "--platforms", "norgamer", "--execute", "--json"], {
+    env: { NORGAMER_API_BASE: "https://example.invalid" }
+  });
+  assert.equal(gated.exitCode, 0, gated.stderr + "\n" + gated.stdout);
+  const gatedReport = JSON.parse(gated.stdout);
+  const gatedItem = gatedReport.results.find((r) => r.platformId === "norgamer");
+  assert.equal(gatedItem.status, "ready");
+  assert.match(String(gatedItem.nextAction || ""), /confirm-submit/i);
+
+  const mod = await import(pathToFileURL(PUBLISH_MJS).href);
+  let called = 0;
+  const fakeFetch = async () => {
+    called += 1;
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { ok: true, submission_id: "ng_sub_test123456", status_url: "https://norgamer.com/api/submit/ng_sub_test123456" };
+      }
+    };
+  };
+  const payload = mod.buildNorgamerSubmitPayload(
+    { title: "Nor Demo", summary: "A tiny demo used to verify NorGamer publishing confirmation." },
+    { author: "tester", aiTool: "Cursor", tags: ["demo"] },
+    "https://example.com/nor-demo/"
+  );
+  const submit = await mod.submitToNorgamerApi(payload, { fetchImpl: fakeFetch });
+  assert.equal(called, 1);
+  assert.equal(submit.ok, true);
+  assert.equal(submit.data.submission_id, "ng_sub_test123456");
 });
