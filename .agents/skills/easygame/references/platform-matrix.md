@@ -1,4 +1,4 @@
-# 18 平台能力矩阵与选型指南
+# 19 平台能力矩阵与选型指南
 
 所有平台元数据以 [../resources/platforms.json](../resources/platforms.json) 为准。
 
@@ -24,6 +24,7 @@
 | 16 | `wechat-minigame` | 微信小游戏 | **B** | `h5-web` | 可选 `miniprogram-ci` | 自动校验 4MB 主包 / 20MB 总包体告警，打干净资源包衔接微信开发者工具 |
 | 17 | `telegram-miniapp` | Telegram Mini App | **B** | `h5-web` | 无公开 CLI | 自动校验 Telegram WebApp SDK 信号，产出静态 Web ZIP + `@BotFather` 绑定指引 |
 | 18 | `233-leyuan` | 233 乐园 | **B** | `h5-web` | 官方 233 CLI（交接） | H5 ZIP + 兼容性复核、作品保存和提审指引 |
+| 19 | `norgamer` | NorGamer | **A** | `h5-web` | 否 | 打包静态站 → GitHub Pages（或已有 https）→ `POST /api/submit` |
 
 ## 二、一键发布预设（`--preset`）
 

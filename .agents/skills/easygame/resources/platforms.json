@@ -1,10 +1,10 @@
 {
-  "schemaVersion": "1.3.0",
-  "generatedAt": "2026-12-30",
+  "schemaVersion": "1.4.0",
+  "generatedAt": "2027-01-01T11:59:22.698Z",
   "presets": {
     "all": {
-      "label": "全部 18 个平台",
-      "description": "对全部 18 个平台一键执行兼容性匹配、环境补装、打包或直发",
+      "label": "全部 19 个平台",
+      "description": "对全部 19 个平台一键执行兼容性匹配、环境补装、打包或直发",
       "platforms": [
         "taptap-maker",
         "taptap-play",
@@ -23,7 +23,8 @@
         "crazygames",
         "wechat-minigame",
         "telegram-miniapp",
-        "233-leyuan"
+        "233-leyuan",
+        "norgamer"
       ]
     },
     "opengame-combo": {
@@ -35,7 +36,8 @@
         "douyin-xiaozhan",
         "youtube-playables",
         "itch-io",
-        "crazygames"
+        "crazygames",
+        "norgamer"
       ]
     },
     "cli-auto": {
@@ -54,7 +56,7 @@
       ]
     },
     "cn-h5": {
-      "label": "国内 H5 / 轻互动平台（8 个）",
+      "label": "国内 H9 / 轻互动平台（8 个）",
       "description": "适合单个 HTML5 / Canvas 2D / Three.js 轻游戏一稿多发国内主流入口",
       "platforms": [
         "douyin-xiaozhan",
@@ -64,7 +66,8 @@
         "xiaohongshu-widget",
         "douyin-interest-card",
         "wechat-minigame",
-        "233-leyuan"
+        "233-leyuan",
+        "norgamer"
       ]
     },
     "global": {
@@ -89,7 +92,8 @@
         "crazygames",
         "youtube-playables",
         "google-playground",
-        "telegram-miniapp"
+        "telegram-miniapp",
+        "norgamer"
       ]
     },
     "traffic-viral": {
@@ -130,7 +134,10 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 CLI 自动直发",
-      "acceptedProjectKinds": ["h5-web", "taptap-maker"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "taptap-maker"
+      ],
       "maxBundleSizeMB": 50,
       "cli": {
         "primary": "taptap-cli",
@@ -146,7 +153,11 @@
       "companionSkill": "taptap-cli",
       "skillsSyncCommand": "taptap-cli update --force --json",
       "requiredEnv": [],
-      "optionalConfigFields": ["devId", "appId", "versionName"],
+      "optionalConfigFields": [
+        "devId",
+        "appId",
+        "versionName"
+      ],
       "portalUrl": "https://developer.taptap.cn/",
       "bestFor": "三消、塔防、肉鸽、放置、模拟经营，已有广告变现",
       "notes": "经实测 taptap-cli 支持 upload-mini-app-package 上传解析（不创建包体版本）与 package-management +create-mini-app-version 创建开发版本；提审按 app prepare-review-snapshot → precheck-review → submit-review。安装后运行 taptap-cli update --force 可同步官方 Agent Skills。"
@@ -158,7 +169,10 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 CLI 上传 H5 包 / 网页回退",
-      "acceptedProjectKinds": ["h5-web", "taptap-maker"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "taptap-maker"
+      ],
       "maxBundleSizeMB": 30,
       "cli": {
         "primary": "taptap-cli",
@@ -174,7 +188,11 @@
       "companionSkill": "taptap-cli",
       "skillsSyncCommand": "taptap-cli update --force --json",
       "requiredEnv": [],
-      "optionalConfigFields": ["devId", "appId", "screenOrientation"],
+      "optionalConfigFields": [
+        "devId",
+        "appId",
+        "screenOrientation"
+      ],
       "portalUrl": "https://developer.taptap.cn/",
       "bestFor": "3秒看懂、30秒上瘾的滑动刷游戏、AI 试玩轻小游戏",
       "notes": "经实测 taptap-cli 原生提供 upload-h5-package 上传 H5 ZIP 并创建版本；提审按 app prepare-review-snapshot → precheck-review → submit-review；未填 devId/appId 时自动产出标准 ZIP 与 Launchpad 上传清单。安装后运行 taptap-cli update --force 可同步官方 Agent Skills。"
@@ -186,7 +204,10 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 CLI 自动直发",
-      "acceptedProjectKinds": ["h5-web", "bilibili-toy"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "bilibili-toy"
+      ],
       "maxBundleSizeMB": 50,
       "cli": {
         "primary": "toy",
@@ -205,7 +226,17 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["mode", "toyId", "category", "visibility", "icon", "poster", "theme", "watermark", "activity"],
+      "optionalConfigFields": [
+        "mode",
+        "toyId",
+        "category",
+        "visibility",
+        "icon",
+        "poster",
+        "theme",
+        "watermark",
+        "activity"
+      ],
       "portalUrl": "https://member.bilibili.com/",
       "bestFor": "UP主粉丝经营、社区梗、二次元、历史模拟器、人格测试",
       "notes": "经实测 toy v0.9.0 要求 create <path>（目录/HTML/ZIP），入口 index.html 解压后须 <= 1MB；不带 --yes 生成预览链接，加 --yes 正式送审。"
@@ -217,7 +248,9 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 CLI 自动直发",
-      "acceptedProjectKinds": ["douyin-interest-card"],
+      "acceptedProjectKinds": [
+        "douyin-interest-card"
+      ],
       "maxBundleSizeMB": 20,
       "cli": {
         "primary": "interest-card-cli",
@@ -232,7 +265,11 @@
       },
       "companionSkill": "douyin-interest-card-cli",
       "requiredEnv": [],
-      "optionalConfigFields": ["projectId", "scenes", "summary"],
+      "optionalConfigFields": [
+        "projectId",
+        "scenes",
+        "summary"
+      ],
       "portalUrl": "https://creator.douyin.com/creator-micro/ai-application/creator?_withType=true&space=%22ai_ext_personal%22",
       "bestFor": "测试、答题、抽签、计算器等信息流互动内容",
       "notes": "安装 CLI 时会自动同步官方 douyin-interest-card-cli 技能；要求标准 .dycard/project.json 沙箱工程。"
@@ -244,7 +281,13 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 CLI 自动直发",
-      "acceptedProjectKinds": ["h5-web", "douyin-xiaozhan-standard", "laya", "cocos", "godot"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "douyin-xiaozhan-standard",
+        "laya",
+        "cocos",
+        "godot"
+      ],
       "maxBundleSizeMB": 50,
       "cli": {
         "primary": "douyin-interact-bridge-cli",
@@ -262,7 +305,11 @@
       },
       "companionSkill": "douyin-interact-bridge-skill",
       "requiredEnv": [],
-      "optionalConfigFields": ["taskId", "pcMode", "firstScreen"],
+      "optionalConfigFields": [
+        "taskId",
+        "pcMode",
+        "firstScreen"
+      ],
       "portalUrl": "https://creator.douyin.com/",
       "bestFor": "解压、互动短剧、人生模拟器、魔性挑战类互动内容",
       "notes": "安装 CLI 时会联动安装官方 douyin-interact-bridge-skill；支持 check、pack、upload，publish 退出码 7 代表成功拉起网页投稿页。"
@@ -274,7 +321,9 @@
       "region": "cn",
       "tier": "A",
       "tierLabel": "官方 redapp CLI 管理与自动发布",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 30,
       "cli": {
         "primary": "redapp",
@@ -297,7 +346,10 @@
         }
       },
       "companionSkill": "redapp-cli",
-      "companionSkills": ["redapp-cli", "minitool-zip-builder"],
+      "companionSkills": [
+        "redapp-cli",
+        "minitool-zip-builder"
+      ],
       "requiredEnv": [],
       "optionalConfigFields": [
         "appId",
@@ -328,7 +380,13 @@
       "region": "cn",
       "tier": "C",
       "tierLabel": "交接包 + 浏览器工作台辅助",
-      "acceptedProjectKinds": ["h5-web", "godot", "cocos", "laya", "unknown"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "godot",
+        "cocos",
+        "laya",
+        "unknown"
+      ],
       "maxBundleSizeMB": 100,
       "cli": {
         "primary": null,
@@ -341,7 +399,9 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["competitionTrack"],
+      "optionalConfigFields": [
+        "competitionTrack"
+      ],
       "portalUrl": "https://youdianling.qq.com/",
       "bestFor": "策略、塔防、肉鸽、2D/3D 原型及赛事激励",
       "notes": "自动整理源码压缩包、资产清单、玩法设定 Prompt 与参赛说明，配合 Launchpad 一键直达游点灵网页端。"
@@ -353,7 +413,10 @@
       "region": "cn",
       "tier": "C",
       "tierLabel": "交接包 + 内测通道协同",
-      "acceptedProjectKinds": ["h5-web", "unknown"],
+      "acceptedProjectKinds": [
+        "h5-web",
+        "unknown"
+      ],
       "maxBundleSizeMB": 100,
       "cli": {
         "primary": null,
@@ -366,7 +429,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["gitRepoUrl", "genre"],
+      "optionalConfigFields": [
+        "gitRepoUrl",
+        "genre"
+      ],
       "portalUrl": "https://game.163.com/",
       "bestFor": "文字冒险、恋爱剧情、人生模拟、互动小说",
       "notes": "自动整理剧情/源码归档包与 Git 提交清单，供内测对接和官方评审提交。"
@@ -378,7 +444,9 @@
       "region": "global",
       "tier": "B",
       "tierLabel": "自动打包 + 浏览器辅助/Cloud Run",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 50,
       "cli": {
         "primary": "gcloud",
@@ -391,7 +459,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["gcpProject", "cloudRunService"],
+      "optionalConfigFields": [
+        "gcpProject",
+        "cloudRunService"
+      ],
       "portalUrl": "https://aistudio.google.com/",
       "bestFor": "全球化、创意休闲、低语言依赖小游戏",
       "notes": "自动打包静态 Web ZIP 并检测外链，配合浏览器辅助或 Launchpad 一键跳转发布。"
@@ -403,7 +474,11 @@
       "region": "global",
       "tier": "C",
       "tierLabel": "交接包 + 浏览器引擎发布",
-      "acceptedProjectKinds": ["unity", "h5-web", "unknown"],
+      "acceptedProjectKinds": [
+        "unity",
+        "h5-web",
+        "unknown"
+      ],
       "maxBundleSizeMB": 200,
       "cli": {
         "primary": "unity",
@@ -416,7 +491,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["visibility", "unityPlayUrl"],
+      "optionalConfigFields": [
+        "visibility",
+        "unityPlayUrl"
+      ],
       "portalUrl": "https://play.unity.com/",
       "bestFor": "讲究美术、物理与操作体验的 Web 2D/3D 游戏",
       "notes": "输出场景/美术提示词、源码包与资产清单，通过 Launchpad 一键打开 Unity Play / Spark 工作台。"
@@ -428,7 +506,9 @@
       "region": "global",
       "tier": "B",
       "tierLabel": "自动打合规 ZIP + 浏览器辅助上传",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 30,
       "cli": {
         "primary": null,
@@ -441,7 +521,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["ytGameId", "privacyPolicyUrl"],
+      "optionalConfigFields": [
+        "ytGameId",
+        "privacyPolicyUrl"
+      ],
       "portalUrl": "https://developers.google.com/youtube/gaming/playables",
       "bestFor": "全球益智小游戏与海外创作者联动变现",
       "notes": "自动检查 index.html、外链离线化、ytgame SDK 接入与 30MB 包体上限，输出合规 ZIP 与一键上传清单。"
@@ -453,7 +536,9 @@
       "region": "global",
       "tier": "A",
       "tierLabel": "内置 Open Cloud API 自动直发",
-      "acceptedProjectKinds": ["roblox-place"],
+      "acceptedProjectKinds": [
+        "roblox-place"
+      ],
       "maxBundleSizeMB": 100,
       "cli": {
         "primary": null,
@@ -465,8 +550,14 @@
         "uploadCommand": "POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published"
       },
       "companionSkill": null,
-      "requiredEnv": ["ROBLOX_API_KEY"],
-      "optionalConfigFields": ["universeId", "placeId", "placeFile"],
+      "requiredEnv": [
+        "ROBLOX_API_KEY"
+      ],
+      "optionalConfigFields": [
+        "universeId",
+        "placeId",
+        "placeFile"
+      ],
       "portalUrl": "https://create.roblox.com/dashboard/credentials",
       "bestFor": "全球最大 UGC 生态、跑酷街机、收集成长与虚拟道具变现",
       "notes": "零外部依赖，脚本内置 HTTPS 直连官方 Open Cloud API：预览默认 Saved，确认提审后切换 Published。"
@@ -478,7 +569,10 @@
       "region": "global",
       "tier": "A",
       "tierLabel": "原生 CLI 自动上传 / 网页工作台双模式",
-      "acceptedProjectKinds": ["meta-apk", "h5-web"],
+      "acceptedProjectKinds": [
+        "meta-apk",
+        "h5-web"
+      ],
       "maxBundleSizeMB": 1024,
       "cli": {
         "primary": "ovr-platform-util",
@@ -490,8 +584,15 @@
         "uploadCommand": "ovr-platform-util upload-gear-build"
       },
       "companionSkill": null,
-      "requiredEnv": ["META_APP_ID", "META_APP_SECRET"],
-      "optionalConfigFields": ["apkPath", "channel", "releaseNotes"],
+      "requiredEnv": [
+        "META_APP_ID",
+        "META_APP_SECRET"
+      ],
+      "optionalConfigFields": [
+        "apkPath",
+        "channel",
+        "releaseNotes"
+      ],
       "portalUrl": "https://developer.oculus.com/",
       "bestFor": "社交、多人互动、派对与 3D 世界",
       "notes": "APK 产物走官方 ovr-platform-util 直传；H5 产物自动降级为 Horizon Create 交接包并在 Launchpad 提供一键入口。"
@@ -503,7 +604,9 @@
       "region": "global",
       "tier": "A",
       "tierLabel": "官方 butler CLI 自动推送 / ZIP 回退",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 200,
       "cli": {
         "primary": "butler",
@@ -516,7 +619,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["target", "channel"],
+      "optionalConfigFields": [
+        "target",
+        "channel"
+      ],
       "portalUrl": "https://itch.io/game/new",
       "bestFor": "独立 Web/3D 游戏全球试玩、社区冷启动与打赏变现（与 OpenGame 完美互补）",
       "notes": "已安装 butler 且在配置中填写 target（如 user/my-game:html5）时直接 CLI 推送；未配置时自动产出标准 HTML5 ZIP 与 Launchpad 上传入口。"
@@ -528,7 +634,9 @@
       "region": "global",
       "tier": "B",
       "tierLabel": "自动打合规 ZIP + Developer Portal",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 100,
       "cli": {
         "primary": null,
@@ -541,7 +649,9 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["sdkMode"],
+      "optionalConfigFields": [
+        "sdkMode"
+      ],
       "portalUrl": "https://developer.crazygames.com/",
       "bestFor": "欧美高流量 HTML5/Three.js 休闲与 3D 动作游戏广告分成",
       "notes": "自动检测 index.html、外链离线化与 CrazyGames SDK 信号，产出合规 ZIP 与上架清单；配合 OpenGame 的 3D 模板出海效果极佳。"
@@ -553,7 +663,9 @@
       "region": "cn",
       "tier": "B",
       "tierLabel": "标准包 + 微信开发者工具 / miniprogram-ci",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 20,
       "cli": {
         "primary": "miniprogram-ci",
@@ -566,7 +678,9 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["wxAppId"],
+      "optionalConfigFields": [
+        "wxAppId"
+      ],
       "portalUrl": "https://mp.weixin.qq.com/",
       "bestFor": "国内社交裂变与广告/内购长线变现（主包建议 <= 4MB，分包后 <= 20MB）",
       "notes": "自动检测总包体与外链告警，产出干净资源 ZIP 与微信小游戏适配清单；若由 OpenGame 导出可直接衔接微信小游戏向导。"
@@ -578,7 +692,9 @@
       "region": "global",
       "tier": "B",
       "tierLabel": "静态 Web ZIP + BotFather 绑定",
-      "acceptedProjectKinds": ["h5-web"],
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
       "maxBundleSizeMB": 50,
       "cli": {
         "primary": null,
@@ -591,7 +707,10 @@
       },
       "companionSkill": null,
       "requiredEnv": [],
-      "optionalConfigFields": ["botUsername", "webAppUrl"],
+      "optionalConfigFields": [
+        "botUsername",
+        "webAppUrl"
+      ],
       "portalUrl": "https://core.telegram.org/bots/webapps",
       "bestFor": "海外社群裂变、点击放置与轻量社交小游戏",
       "notes": "自动打包静态 Web ZIP 并检测 Telegram WebApp SDK（telegram-web-app.js）接入信号，附 BotFather 绑定指引。"
@@ -617,6 +736,45 @@
       "portalUrl": "https://dev.233leyuan.com/works",
       "bestFor": "在 233 乐园发行 HTML5 游戏",
       "notes": "由官方 233 CLI 完成兼容性复核后的作品保存和按需提审。"
+    },
+    {
+      "id": "norgamer",
+      "order": 19,
+      "name": "NorGamer",
+      "region": "global",
+      "tier": "A",
+      "tierLabel": "GitHub Pages 托管 + NorGamer 提交审核 API",
+      "acceptedProjectKinds": [
+        "h5-web"
+      ],
+      "maxBundleSizeMB": 80,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "使用本机 Git + GitHub Token 将静态站推到 GitHub Pages，再调用 https://norgamer.com/api/submit 进入审核队列",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null,
+        "submitCommand": "POST https://norgamer.com/api/submit",
+        "previewUploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": [
+        "playUrl",
+        "githubRepo",
+        "pagesBranch",
+        "pagesPath",
+        "author",
+        "aiTool",
+        "tags",
+        "sourceUrl",
+        "apiBase"
+      ],
+      "portalUrl": "https://norgamer.com/submit",
+      "bestFor": "把 H5 / Canvas 浏览器小游戏公开托管后一键送审到 NorGamer 目录站",
+      "notes": "无 playUrl 时先推送到用户自己的 GitHub Pages（默认 gh-pages），再提交公开 https 链接；正式送审需 --confirm-submit。也可在 NorGamer 网站上传托管后回填链接。"
     }
   ]
 }

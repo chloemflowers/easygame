@@ -147,6 +147,20 @@
             "target": { "type": "string", "description": "butler 推送目标，例如 username/my-game:html5" },
             "channel": { "type": "string", "description": "可选渠道名，默认 html5" }
           }
+        },
+        "norgamer": {
+          "type": "object",
+          "properties": {
+            "playUrl": { "type": "string", "description": "已公开的 https 游戏链接；填写后跳过 GitHub Pages 托管直接提交" },
+            "githubRepo": { "type": "string", "description": "GitHub Pages 仓库，格式 owner/repo" },
+            "pagesBranch": { "type": "string", "description": "Pages 分支，默认 gh-pages" },
+            "pagesPath": { "type": "string", "description": "仓库内子路径，默认 /" },
+            "author": { "type": "string", "description": "提交到 NorGamer 的作者名" },
+            "aiTool": { "type": "string", "description": "AI 工具名，如 Cursor / Claude / GPT" },
+            "tags": { "type": "array", "items": { "type": "string" }, "description": "最多 5 个标签" },
+            "sourceUrl": { "type": "string", "description": "可选源码仓库 https URL" },
+            "apiBase": { "type": "string", "description": "NorGamer API 根，默认 https://norgamer.com" }
+          }
         }
       }
     }

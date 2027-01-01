@@ -129,7 +129,7 @@ Try it immediately with the included `examples/demo-h5` sample game:
 # Launch the local visual studio (browse 400+ OpenGame templates, customize, select-all & publish)
 node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
 
-# List all 18 platforms and 9 presets
+# List all 19 platforms and 9 presets
 node ~/.agents/skills/easygame/scripts/publish.mjs list
 
 # Check installed CLIs, env vars, and live login state (--auth)

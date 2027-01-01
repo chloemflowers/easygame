@@ -35,6 +35,14 @@
       "placeId": "",
       "placeFile": ""
     },
+    "norgamer": {
+      "playUrl": "",
+      "githubRepo": "",
+      "pagesBranch": "gh-pages",
+      "author": "",
+      "aiTool": "Cursor",
+      "tags": ["html5"]
+    },
     "meta-horizon": {
       "apkPath": "",
       "channel": "alpha",
