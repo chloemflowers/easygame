@@ -243,6 +243,13 @@ YouTube 包在游戏代码之前加载[官方 SDK](https://developers.google.com
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/shengyongkang-dot">
+                    <img src="https://avatars.githubusercontent.com/u/274431206?v=4" width="80;" alt="shengyongkang-dot"/>
+                    <br />
+                    <sub><b>shengyongkang</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/kaiyuangong">
                     <img src="https://avatars.githubusercontent.com/u/41500569?v=4" width="80;" alt="kaiyuangong"/>
                     <br />
