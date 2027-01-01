@@ -5,7 +5,7 @@
  * - Beginner-friendly visual platform auth (QR/OAuth interactive login + local Key/Token vault)
  * - Beginner-friendly visual AI configuration with live connection test (optional; zero-LLM works out of the box)
  * - Curated 36 OpenGame templates + dynamic 400+ catalog loader & single-template puller
- * - Multi-select / Select-All publishing across all 17 platforms via publish.mjs
+ * - Multi-select / Select-All publishing across all 18 platforms via publish.mjs
  */
 
 import fs from "node:fs";

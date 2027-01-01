@@ -2,7 +2,7 @@
 
 **简体中文** | [English](./README.en.md) | [在线预览 / 平台选择器](https://paipiange2.github.io/easygame/) | [更名与更新日志](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
 
-**V3.1 预览版**：[六端适配、AI 修复与冻结发布](.agents/skills/easygame/references/adapt-v3.md) · [开发进度](docs/easygame-v3-progress.md) · [兼容性实测](docs/easygame-compatibility.md)。从本仓库运行；下方稳定版的 17 个发布入口与六端代码适配是不同能力。
+**V3.1 预览版**：[六端适配、AI 修复与冻结发布](.agents/skills/easygame/references/adapt-v3.md) · [开发进度](docs/easygame-v3-progress.md) · [兼容性实测](docs/easygame-compatibility.md)。从本仓库运行；下方稳定版的 18 个发布入口与六端代码适配是不同能力。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求与安全说明)
