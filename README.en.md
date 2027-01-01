@@ -1,10 +1,10 @@
 # 拍片哥EasyGame — AI Mini-Game Multi-Platform Studio & Publisher (formerly `ai-minigame-publisher`)
 
-[简体中文](./README.md) | **English** | [Live Online Site](https://paipiange2.github.io/easygame/) | [Changelog](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
+[简体中文](./README.md) | **English** | [Live Online Site](https://chloemflowers.github.io/easygame/) | [Changelog](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements--security)
-[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/easygame/)
+[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://chloemflowers.github.io/easygame/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
 > **Migration Notice (`easygame` is the latest official version)**: Starting from **v2.2.0**, `ai-minigame-publisher` has been renamed to **`easygame`**. All historical releases (`v1.0.0` – `v2.1.0`) and commit records remain intact in [CHANGELOG.md](./CHANGELOG.md). Existing installations continue to work; re-running the installer automatically upgrades to `~/.agents/skills/easygame`, cleans up the legacy folder, and inherits saved local keys from `~/.ai-minigame-publisher/` into `~/.easygame/`.
@@ -20,22 +20,22 @@ It automatically detects your project type, installs missing official platform C
 Copy and paste this sentence directly to your AI Agent (Antigravity, Claude Code, Codex, Cursor, etc.):
 
 ```text
-Install the easygame skill from GitHub https://github.com/paipiange2/easygame (docs: https://paipiange2.github.io/easygame/) by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch and open the EasyGame Visual Studio (http://127.0.0.1:4173) in the background so I can immediately pick a template, sign in, and publish.
+Install the easygame skill from GitHub https://github.com/chloemflowers/easygame (docs: https://chloemflowers.github.io/easygame/) by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch and open the EasyGame Visual Studio (http://127.0.0.1:4173) in the background so I can immediately pick a template, sign in, and publish.
 ```
 
 ### Or Install via Terminal
 
 #### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/chloemflowers/easygame/main/install.ps1 | iex
 ```
 
 #### macOS / Linux
 ```bash
-curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/chloemflowers/easygame/main/install.sh | bash
 ```
 
-> You can also `git clone https://github.com/paipiange2/easygame.git` and run `install.ps1` / `install.sh` offline.
+> You can also `git clone https://github.com/chloemflowers/easygame.git` and run `install.ps1` / `install.sh` offline.
 > If GitHub download is slow in your region, set `GITHUB_PROXY` (or let the script auto-fallback to `git clone`).
 > Installs into `~/.agents/skills/easygame` (and mirrors into `~/.claude/skills/easygame` when `~/.claude` exists), automatically cleaning up any legacy `ai-minigame-publisher` skill folder, and **automatically launches EasyGame Visual Studio (`http://127.0.0.1:4173`) in the background** (set `NO_OPEN_STUDIO=1` to skip auto-open).
 
@@ -197,7 +197,7 @@ This project ships with **zero external npm runtime dependencies**, building dir
 
 Shared and discussed with the **[LINUX DO](https://linux.do/t/topic/3433653)** developer community:
 
-- Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do/t/topic/3433653) or [GitHub Issues](https://github.com/paipiange2/easygame/issues).
+- Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do/t/topic/3433653) or [GitHub Issues](https://github.com/chloemflowers/easygame/issues).
 - Pull requests adding new official platform CLIs or packaging checks are always welcome.
 
 ## Star History

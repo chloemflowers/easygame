@@ -1,6 +1,6 @@
 # 更新日志与更名记录 (Changelog & Migration History)
 
-> **重要说明**：本项目自 **v2.2.0** 起正式更名为 **`easygame`**（仓库地址：`https://github.com/paipiange2/easygame`，在线站：`https://paipiange2.github.io/easygame/`）。
+> **重要说明**：本项目自 **v2.2.0** 起正式更名为 **`easygame`**（仓库地址：`https://github.com/chloemflowers/easygame`，在线站：`https://chloemflowers.github.io/easygame/`）。
 > **`easygame` 为当前唯一持续维护的最新版本**；原项目名 `ai-minigame-publisher`（v1.0.0 ～ v2.1.0）的所有历史 Release、提交记录均完整保留。
 >
 > **老用户无痛升级说明**：

@@ -222,7 +222,7 @@
       <option value="">（尚未选游戏）</option>
     </select>
     <button class="pill" id="copySharePromptTopBtn" title="复制带 GitHub 地址的一句话安装口令">📋 复制安装口令</button>
-    <a class="pill" href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">⭐ GitHub</a>
+    <a class="pill" href="https://github.com/chloemflowers/easygame" target="_blank" rel="noopener">⭐ GitHub</a>
     <button class="pill" id="llmTopBadge">🤖 零模型模式（可直接用）</button>
   </div>
 </div>
@@ -235,8 +235,8 @@
         <strong style="font-size:15px;">小白 3 步就能发游戏：选模板 → 改标题封面（不用配 AI 也行） → 扫码/填 Key 一键上架</strong>
         <div class="muted small">
           所有登录凭证和 AI Key 只保存在你电脑本地，绝不上传或泄露 ·
-          <a href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">GitHub 开源仓库</a> ·
-          <a href="https://paipiange2.github.io/easygame/" target="_blank" rel="noopener">在线文档站</a> ·
+          <a href="https://github.com/chloemflowers/easygame" target="_blank" rel="noopener">GitHub 开源仓库</a> ·
+          <a href="https://chloemflowers.github.io/easygame/" target="_blank" rel="noopener">在线文档站</a> ·
           <a href="https://linux.do/t/topic/3433653" target="_blank" rel="noopener">Linux.do 讨论帖</a>
         </div>
       </div>
@@ -1839,7 +1839,7 @@ document.getElementById("confirmSubmitGoBtn").onclick = () => {
   if (submission) executePublish("submit", submission);
 };
 
-const SHARE_INSTALL_PROMPT = "帮我安装 拍片哥EasyGame（GitHub 仓库：https://github.com/paipiange2/easygame ，在线主页：https://paipiange2.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 拍片哥EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。";
+const SHARE_INSTALL_PROMPT = "帮我安装 拍片哥EasyGame（GitHub 仓库：https://github.com/chloemflowers/easygame ，在线主页：https://chloemflowers.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 拍片哥EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。";
 async function copyShareInstallPrompt() {
   try {
     await navigator.clipboard.writeText(SHARE_INSTALL_PROMPT);

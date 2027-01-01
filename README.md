@@ -1,12 +1,12 @@
 # 拍片哥EasyGame — AI 小游戏多平台一键发布与可视化工作台（原 `ai-minigame-publisher`）
 
-**简体中文** | [English](./README.en.md) | [在线预览 / 平台选择器](https://paipiange2.github.io/easygame/) | [更名与更新日志](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
+**简体中文** | [English](./README.en.md) | [在线预览 / 平台选择器](https://chloemflowers.github.io/easygame/) | [更名与更新日志](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
 
 **V3.1 预览版**：[六端适配、AI 修复与冻结发布](.agents/skills/easygame/references/adapt-v3.md) · [开发进度](docs/easygame-v3-progress.md) · [兼容性实测](docs/easygame-compatibility.md)。从本仓库运行；下方稳定版的 18 个发布入口与六端代码适配是不同能力。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求与安全说明)
-[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/easygame/)
+[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://chloemflowers.github.io/easygame/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
 > **📢 更名说明（最新官方版本为 `拍片哥EasyGame` / `easygame`）**：本项目自 **v2.2.0** 起由原名 `ai-minigame-publisher` 正式更名为 **`拍片哥EasyGame`（仓库与 Skill 名 `easygame`）**，全部历史 Release（v1.0.0 ～ v2.1.0）与提交记录均完整保留（详见 [CHANGELOG.md](./CHANGELOG.md)）。老用户之前安装的旧版可继续使用；重新运行一键安装脚本会自动升级为 `easygame`、清理旧 Skill 目录，并自动继承原 `~/.ai-minigame-publisher/` 里的 AI Key 与平台凭证。
@@ -20,22 +20,22 @@
 不想开终端？把下面这句话**直接复制发给你的 AI Agent**（Antigravity、Claude Code、Codex、Cursor 等），它会自动识别你的系统并装好：
 
 ```text
-帮我安装 拍片哥EasyGame（GitHub 仓库：https://github.com/paipiange2/easygame ，在线主页：https://paipiange2.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 拍片哥EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。
+帮我安装 拍片哥EasyGame（GitHub 仓库：https://github.com/chloemflowers/easygame ，在线主页：https://chloemflowers.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 拍片哥EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。
 ```
 
 ### 或者在终端一行命令安装
 
 #### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/chloemflowers/easygame/main/install.ps1 | iex
 ```
 
 #### macOS / Linux
 ```bash
-curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/chloemflowers/easygame/main/install.sh | bash
 ```
 
-> 也可以先 `git clone https://github.com/paipiange2/easygame.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
+> 也可以先 `git clone https://github.com/chloemflowers/easygame.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
 > 如果国内直连 GitHub 较慢，可先设置加速镜像前缀（例如 PowerShell：`$env:GITHUB_PROXY="https://ghfast.top/"`；macOS/Linux：`GITHUB_PROXY=https://ghfast.top/`），下载失败时也会自动回退 `git clone`。
 > 脚本会自动安装到 `~/.agents/skills/easygame`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/easygame`），若检测到旧版 `ai-minigame-publisher` 会自动清理迁移，并**默认自动在后台启动并打开 EasyGame 可视化工作台（`http://127.0.0.1:4173`）**；若不想自动弹出，可先设置 `NO_OPEN_STUDIO=1`。
 
@@ -213,7 +213,7 @@ YouTube 包在游戏代码之前加载[官方 SDK](https://developers.google.com
 
 欢迎来自 **[LINUX DO](https://linux.do/t/topic/3433653)** 社区的佬友们体验、反馈与共建：
 
-- 使用中遇到任意平台的 CLI 参数变更、打包报错或适配问题，欢迎在 [LINUX DO](https://linux.do/t/topic/3433653) 讨论帖回复或提交 [GitHub Issue](https://github.com/paipiange2/easygame/issues)。
+- 使用中遇到任意平台的 CLI 参数变更、打包报错或适配问题，欢迎在 [LINUX DO](https://linux.do/t/topic/3433653) 讨论帖回复或提交 [GitHub Issue](https://github.com/chloemflowers/easygame/issues)。
 - 如果你手头有新的 AI 小游戏平台官方 CLI / 开放 API，欢迎直接提 PR 补充到 `resources/platforms.json` 与 `scripts/publish.mjs`。
 
 ## Star History

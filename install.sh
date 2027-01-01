@@ -3,7 +3,7 @@ set -euo pipefail
 
 SKILL_NAME="easygame"
 LEGACY_SKILL_NAME="ai-minigame-publisher"
-REPO="${REPO:-paipiange2/easygame}"
+REPO="${REPO:-chloemflowers/easygame}"
 BRANCH="${BRANCH:-main}"
 PROXY="${GITHUB_PROXY:-}"
 if [ -n "$PROXY" ]; then

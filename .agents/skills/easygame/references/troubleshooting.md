@@ -15,9 +15,9 @@
   - Windows PowerShell 先设置加速镜像前缀再执行：
     ```powershell
     $env:GITHUB_PROXY = "https://ghfast.top/"
-    irm https://ghfast.top/https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex
+    irm https://ghfast.top/https://raw.githubusercontent.com/chloemflowers/easygame/main/install.ps1 | iex
     ```
-  - 或者手动 `git clone https://github.com/paipiange2/easygame.git` 后直接本地运行 `.\install.ps1` / `bash ./install.sh`（完全离线）。
+  - 或者手动 `git clone https://github.com/chloemflowers/easygame.git` 后直接本地运行 `.\install.ps1` / `bash ./install.sh`（完全离线）。
 
 ## 3. `taptap-cli` 报错：路径越出当前工作目录 / `--data invalid format`
 

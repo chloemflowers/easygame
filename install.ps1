@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $SkillName = 'easygame'
 $LegacySkillName = 'ai-minigame-publisher'
-$Repo = if ($env:REPO) { $env:REPO } else { 'paipiange2/easygame' }
+$Repo = if ($env:REPO) { $env:REPO } else { 'chloemflowers/easygame' }
 $Branch = if ($env:BRANCH) { $env:BRANCH } else { 'main' }
 $Proxy = if ($env:GITHUB_PROXY) { $env:GITHUB_PROXY.TrimEnd('/') + '/' } else { '' }
 
